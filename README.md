@@ -93,6 +93,8 @@ on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
 | 🌍 **Network** | Stellar Testnet (`Test SDF Network ; September 2015`) |
 | 💵 **Settlement Asset** | 7-Decimal USDC Stellar Asset Contract (`SAC`) |
 | 🦀 **Smart Contract** | Rust / Soroban SDK (`RemitCredit v3`) |
+| 📸 **Product Screenshots** | [View UI & App Screenshots](https://github.com/Earth-Kumar-Roy/Remit-Credit/tree/main/frontend/public/Product%20Screenshots) |
+
 
 ---
 
