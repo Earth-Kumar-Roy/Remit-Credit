@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Award, Ban, CheckCircle2, Clock, TrendingUp } from 'lucide-react';
 import { BorrowerProfileData, ProtocolConfigData } from '@/hooks/useBorrowerProfile';
 import { formatUsdc } from '@/utils/stroops';
@@ -12,6 +12,27 @@ export const CreditScoreGauge: React.FC<CreditScoreGaugeProps> = ({
   profile,
   config,
 }) => {
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const wasVisible = useRef(false);
+  const [dropKey, setDropKey] = useState(0);
+
+  useEffect(() => {
+    const el = headingRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? false;
+        if (visible && !wasVisible.current) setDropKey((k) => k + 1);
+        wasVisible.current = visible;
+      },
+      { threshold: 0.25 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const titleWords = ['On-Chain', 'Remittance', 'Score'];
+
   const minScore = 250;
   const maxScore = 850;
   const clampedScore = Math.min(maxScore, Math.max(minScore, profile.creditScore));
@@ -32,79 +53,82 @@ export const CreditScoreGauge: React.FC<CreditScoreGaugeProps> = ({
   );
 
   let tierLabel = 'TIER 0 · BUILDING HISTORY';
-  let strokeColor = '#f59e0b';
+  let strokeColor = '#8a5a17';
   if (profile.hasDefaulted) {
     tierLabel = 'TIER 0 · 6-STRIKE BANNED';
-    strokeColor = '#f43f5e';
+    strokeColor = '#be123c';
   } else if (profile.creditTier >= 4) {
     tierLabel = `TIER 4 · MAX ($${formatUsdc(config.tier4Cap, 0)} CAP)`;
-    strokeColor = '#10b981';
+    strokeColor = '#166534';
   } else if (profile.creditTier === 3) {
     tierLabel = `TIER 3 · PRIME ($${formatUsdc(config.tier3Cap, 0)} CAP)`;
-    strokeColor = '#22d3ee';
+    strokeColor = '#15803d';
   } else if (profile.creditTier === 2) {
     tierLabel = `TIER 2 · GROWTH ($${formatUsdc(config.tier2Cap, 0)} CAP)`;
-    strokeColor = '#38bdf8';
+    strokeColor = '#166534';
   } else if (profile.creditTier === 1) {
     tierLabel = `TIER 1 · STARTER ($${formatUsdc(config.tier1Cap, 0)} CAP)`;
-    strokeColor = '#fbbf24';
+    strokeColor = '#8a5a17';
   }
 
   return (
-    <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-800/90 bg-[#080e1a] p-6 shadow-xl">
-      {/* Subtle Blueprint Grid Overlay */}
-      <div className="pointer-events-none absolute inset-0 opacity-15">
-        <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="gaugeCadGrid" width="32" height="32" patternUnits="userSpaceOnUse">
-              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" strokeWidth="0.8" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#gaugeCadGrid)" />
-        </svg>
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />
-      <span className="pointer-events-none absolute left-3 top-2 select-none font-mono text-[9px] text-slate-500">
+    <div className="rc-paper relative flex flex-col justify-between overflow-hidden rounded-[24px] border-2 border-[#1d2a1e] p-6 text-[#1d2a1e] shadow-[6px_6px_0_#1d2a1e]">
+      <span className="pointer-events-none absolute left-4 top-2.5 select-none font-mono text-[9px] font-bold text-[#5a6a5a]">
         ⌜ SCORE_MATRIX ⌝
       </span>
 
-      <div className="relative z-10 mt-2 flex items-start justify-between gap-3">
+      <div className="mt-2 flex items-start justify-between gap-3">
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-widest text-cyan-400">
+          <div className="rc-sans text-[10px] font-black uppercase tracking-widest text-[#166534]">
             ◈ CASH-FLOW TELEMETRY
           </div>
-          <h2 className="mt-0.5 text-base font-bold text-white">On-Chain Remittance Score</h2>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <h2
+            ref={headingRef}
+            key={dropKey}
+            className="mt-0.5 text-xl font-black text-[#1d2a1e]"
+            aria-label="On-Chain Remittance Score"
+          >
+            {titleWords.map((w, i) => (
+              <span
+                key={i}
+                className="rc-word mr-[0.24em]"
+                style={{ animationDelay: `${i * 0.16}s` }}
+              >
+                {w}
+              </span>
+            ))}
+          </h2>
+          <p className="mt-0.5 text-xs text-[#344433]">
             Rolling 8-inflow underwriting &amp; 4-tier progressive caps
           </p>
         </div>
 
         {profile.hasDefaulted ? (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-rose-500/15 px-2.5 py-1 font-mono text-[11px] font-bold text-rose-300 ring-1 ring-rose-500/40">
+          <span className="rc-sans inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-[#1d2a1e] bg-[#ffe4d6] px-2.5 py-1 text-[10px] font-black text-rose-800 shadow-[2px_2px_0_#1d2a1e]">
             <Ban className="h-3.5 w-3.5" />
             BANNED (6/6)
           </span>
         ) : isEligible ? (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-500/15 px-2.5 py-1 font-mono text-[11px] font-bold text-emerald-300 ring-1 ring-emerald-500/35">
+          <span className="rc-sans inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-[#1d2a1e] bg-[#dff2d6] px-2.5 py-1 text-[10px] font-black text-[#166534] shadow-[2px_2px_0_#1d2a1e]">
             <CheckCircle2 className="h-3.5 w-3.5" />
             TIER {profile.creditTier} ACTIVE
           </span>
         ) : (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-amber-500/15 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-300 ring-1 ring-amber-500/35">
+          <span className="rc-sans inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-[#1d2a1e] bg-[#fff3c4] px-2.5 py-1 text-[10px] font-black text-[#8a5a17] shadow-[2px_2px_0_#1d2a1e]">
             <Clock className="h-3.5 w-3.5" />
             {profile.remittanceCycles}/{config.minCyclesRequired} CYCLES
           </span>
         )}
       </div>
 
-      {/* Semi-Circular Architectural Gauge */}
-      <div className="relative z-10 my-5 flex flex-col items-center rounded-xl border border-slate-800/80 bg-slate-950/75 py-5">
+      {/* Semi-Circular Paper Ledger Gauge */}
+      <div className="rc-ledger my-5 flex flex-col items-center rounded-2xl border-2 border-[#1d2a1e] py-5 shadow-[4px_4px_0_#1d2a1e]">
         <div className="relative h-28 w-48">
           <svg viewBox="0 0 200 110" className="h-full w-full overflow-visible">
             <path
               d="M 22 96 A 78 78 0 0 1 178 96"
               fill="none"
-              stroke="#1e293b"
+              stroke="#d6d0bc"
               strokeWidth="13"
               strokeLinecap="round"
             />
@@ -121,53 +145,57 @@ export const CreditScoreGauge: React.FC<CreditScoreGaugeProps> = ({
           </svg>
 
           <div className="absolute inset-x-0 bottom-0 flex flex-col items-center text-center">
-            <span className="tabular-nums font-mono text-4xl font-extrabold tracking-tight text-white">
+            <span className="tabular-nums text-4xl font-black tracking-tight text-[#1d2a1e]">
               {clampedScore}
             </span>
-            <span className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] font-bold tracking-wider text-amber-300">
-              <Award className="h-3.5 w-3.5 text-amber-400" />
+            <span className="rc-sans mt-1 inline-flex items-center gap-1 text-[10px] font-black tracking-wider text-[#8a5a17]">
+              <Award className="h-3.5 w-3.5 text-[#8a5a17]" />
               {tierLabel}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Cycle Eligibility Bar & Tectonic Sub-Blocks */}
-      <div className="relative z-10 space-y-3 border-t border-slate-800/80 pt-4">
+      {/* Cycle Eligibility Bar & Ledger Sub-Blocks */}
+      <div className="space-y-3 border-t-2 border-dashed border-[#1d2a1e]/30 pt-4">
         <div>
-          <div className="mb-1.5 flex items-center justify-between font-mono text-[11px]">
-            <span className="uppercase text-slate-400">CYCLE THRESHOLD</span>
-            <span className="tabular-nums font-semibold text-cyan-300">
+          <div className="rc-sans mb-1.5 flex items-center justify-between text-[11px] font-bold">
+            <span className="uppercase text-[#5a6a5a]">CYCLE THRESHOLD</span>
+            <span className="tabular-nums font-black text-[#166534]">
               {profile.remittanceCycles}/{config.minCyclesRequired} ({cycleProgressPct}%)
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-900">
+          <div className="h-2.5 w-full overflow-hidden rounded-full border border-[#1d2a1e] bg-white">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 transition-all duration-500"
+              className="h-full rounded-full bg-[#166534] transition-all duration-500"
               style={{ width: `${cycleProgressPct}%` }}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-3 gap-2.5 pt-1 font-mono">
-          <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-2.5">
-            <div className="text-[9px] uppercase tracking-wider text-slate-400">8-AVG INFLOW</div>
-            <div className="tabular-nums mt-0.5 text-xs font-bold text-white">
+          <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fffdf4] p-2.5">
+            <div className="text-[9px] font-bold uppercase tracking-wider text-[#5a6a5a]">
+              8-AVG INFLOW
+            </div>
+            <div className="tabular-nums mt-0.5 text-xs font-black text-[#1d2a1e]">
               ${formatUsdc(profile.avgCycleAmount)}
             </div>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-2.5">
-            <div className="text-[9px] uppercase tracking-wider text-slate-400">NET VOLUME</div>
-            <div className="tabular-nums mt-0.5 text-xs font-bold text-emerald-400">
+          <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#dff2d6] p-2.5">
+            <div className="text-[9px] font-bold uppercase tracking-wider text-[#166534]">
+              NET VOLUME
+            </div>
+            <div className="tabular-nums mt-0.5 text-xs font-black text-[#166534]">
               ${formatUsdc(profile.totalRemitted)}
             </div>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-2.5">
-            <div className="flex items-center gap-1 text-[9px] uppercase tracking-wider text-slate-400">
-              <TrendingUp className="h-3 w-3 text-cyan-400" />
+          <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fff3c4] p-2.5">
+            <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-[#8a5a17]">
+              <TrendingUp className="h-3 w-3 text-[#8a5a17]" />
               REPAID
             </div>
-            <div className="tabular-nums mt-0.5 text-xs font-bold text-cyan-300">
+            <div className="tabular-nums mt-0.5 text-xs font-black text-[#1d2a1e]">
               {profile.loansRepaidCount} {profile.loansRepaidCount === 1 ? 'LOAN' : 'LOANS'}
             </div>
           </div>

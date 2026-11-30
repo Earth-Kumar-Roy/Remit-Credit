@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   Ban,
@@ -26,6 +26,63 @@ interface KycVerificationPageProps {
   onSubmitKyc: (input: KycRegistrationInput) => Promise<unknown>;
   onRefreshAll: () => Promise<void>;
 }
+
+interface DroppingHeadingProps {
+  lines: string[];
+  className?: string;
+  wordClassName?: string;
+  as?: 'h1' | 'h2' | 'h3';
+}
+
+const DroppingHeading: React.FC<DroppingHeadingProps> = ({
+  lines,
+  className = '',
+  wordClassName = '',
+  as: Tag = 'h2',
+}) => {
+  const ref = useRef<HTMLHeadingElement | null>(null);
+  const wasVisible = useRef(false);
+  const [animKey, setAnimKey] = useState(0);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? false;
+        if (visible && !wasVisible.current) setAnimKey((k) => k + 1);
+        wasVisible.current = visible;
+      },
+      { threshold: 0.25 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  let globalIndex = 0;
+
+  return (
+    <Tag ref={ref} key={animKey} className={className} aria-label={lines.join(' ')}>
+      {lines.map((line, lineIdx) => (
+        <span key={lineIdx} className="block">
+          {line.split(' ').map((word, wordIdx) => {
+            const delay = globalIndex * 0.14;
+            globalIndex += 1;
+            return (
+              <span
+                key={`${lineIdx}-${wordIdx}`}
+                className={`rc-word mr-[0.24em] ${wordClassName}`}
+                style={{ animationDelay: `${delay}s` }}
+              >
+                {word}
+              </span>
+            );
+          })}
+        </span>
+      ))}
+    </Tag>
+  );
+};
 
 export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
   kycStatus,
@@ -81,67 +138,72 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 pb-10">
-      {/* Architectural Header Monolith */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-800/90 bg-[#080e1a] p-6 shadow-2xl sm:p-8">
-        <div className="pointer-events-none absolute inset-0 opacity-20 [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_90%)]">
-          <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="kycCadGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" strokeWidth="0.85" />
-                <circle cx="40" cy="40" r="1" fill="#22d3ee" opacity="0.5" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#kycCadGrid)" />
-          </svg>
+    <div className="rc-human mx-auto max-w-5xl space-y-8 pb-12 text-[#1d2a1e]">
+      <style>{`
+        .rc-human{font-family: Georgia,'Times New Roman',serif}
+        .rc-sans{font-family: ui-sans-serif,system-ui,sans-serif}
+        .rc-hand{font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive}
+        .rc-paper{background:#f7f1de;background-image:radial-gradient(#1d2a1e12 1px,transparent 1px);background-size:22px 22px}
+        .rc-ledger{background:repeating-linear-gradient(#fffdf4 0,#fffdf4 31px,#cbd5c8 31px,#fffdf4 32px)}
+        .rc-tape{position:relative}.rc-tape:before{content:'';position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-3deg);width:92px;height:24px;background:#d9c98a99;border-left:1px dashed #a99a5a;border-right:1px dashed #a99a5a}
+        .rc-stamp{border:2.5px solid #166534;color:#166534;border-radius:9999px;transform:rotate(-8deg)}
+        @keyframes rc-word{0%{transform:translateY(-42px) rotate(-6deg);opacity:0}25%{opacity:1}100%{transform:translateY(0) rotate(0deg);opacity:1}}
+        .rc-word{display:inline-block;opacity:0;animation:rc-word 1.2s cubic-bezier(.2,.9,.3,1.2) forwards}
+      `}</style>
+
+      {/* Editorial Paper Header */}
+      <section className="rc-paper relative overflow-hidden rounded-[28px] border-2 border-[#1d2a1e] p-6 shadow-[8px_8px_0_#1d2a1e] sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-[#1d2a1e]/30 pb-3">
+          <span className="rc-sans text-[10px] font-black uppercase tracking-widest text-[#166534]">
+            ⌜ SEC_04 // SEP-12_SYBIL_SHIELD ⌝
+          </span>
+          <span className="rc-stamp px-2.5 py-0.5 font-mono text-[10px] font-black">
+            1 HUMAN = 1 VAULT
+          </span>
         </div>
 
-        <div className="pointer-events-none absolute -top-20 right-12 h-64 w-64 rounded-full bg-emerald-500/10 blur-[110px]" />
-        <div className="pointer-events-none absolute -bottom-24 left-12 h-64 w-64 rounded-full bg-cyan-500/10 blur-[120px]" />
-        <span className="pointer-events-none absolute left-4 top-3 select-none font-mono text-[10px] text-cyan-400/70">
-          ⌜ SEC_04 // SEP-12_SYBIL_SHIELD ⌝
-        </span>
-        <span className="pointer-events-none absolute right-4 top-3 select-none font-mono text-[10px] text-amber-400/70">
-          [+]
-        </span>
-
-        <div className="relative z-10 mt-2 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 ring-1 ring-emerald-500/35">
-              <Fingerprint className="h-6 w-6 text-emerald-400" />
+        <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-[#1d2a1e] bg-[#dff2d6] shadow-[3px_3px_0_#1d2a1e]">
+              <Fingerprint className="h-6 w-6 text-[#166534]" />
             </div>
             <div>
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-widest">
-                <span className="font-bold text-emerald-400">◈ ZERO-PII IDENTITY ATTESTATION</span>
-                <span className="text-slate-600">//</span>
-                <span className="text-amber-300">1 HUMAN = 1 WALLET</span>
+              <div className="rc-sans flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-widest">
+                <span className="text-[#166534]">◈ ZERO-PII IDENTITY ATTESTATION</span>
+                <span className="text-[#5a6a5a]">//</span>
+                <span className="text-[#8a5a17]">1 HUMAN = 1 WALLET</span>
               </div>
-              <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                SEP-12 Identity &amp; Sybil Shield
-              </h1>
-              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+              <DroppingHeading
+                as="h1"
+                lines={['SEP-12 Identity & Sybil Shield']}
+                className="mt-1 text-2xl font-black tracking-tight text-[#1d2a1e] sm:text-4xl"
+              />
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#344433] sm:text-sm">
                 Whitelisted Anchors verify government IDs off-chain and bind a salted SHA-256
                 nullifier on-chain so raw personal data never touches the public Stellar ledger.
               </p>
             </div>
           </div>
 
-          <span className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs font-bold text-emerald-300">
+          <span className="rounded-full border-2 border-[#1d2a1e] bg-[#fff3c4] px-3.5 py-1 font-mono text-xs font-black text-[#8a5a17] shadow-[2px_2px_0_#1d2a1e]">
             SHA-256 NULLIFIER
           </span>
         </div>
       </section>
 
       {!address ? (
-        <div className="relative overflow-hidden rounded-3xl border border-slate-800/90 bg-[#080e1a] p-12 text-center shadow-xl">
-          <span className="pointer-events-none absolute left-4 top-3 select-none font-mono text-[10px] text-slate-600">
+        <div className="rc-paper relative overflow-hidden rounded-[24px] border-2 border-[#1d2a1e] p-12 text-center shadow-[6px_6px_0_#1d2a1e]">
+          <span className="pointer-events-none absolute left-4 top-2.5 select-none font-mono text-[9px] font-bold text-[#5a6a5a]">
             ⌜ WALLET_AUTH // REQUIRED ⌝
           </span>
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-500/35 bg-emerald-500/10">
-            <Wallet className="h-7 w-7 text-emerald-400" />
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[#1d2a1e] bg-[#dff2d6] shadow-[3px_3px_0_#1d2a1e]">
+            <Wallet className="h-7 w-7 text-[#166534]" />
           </div>
-          <h2 className="mt-4 text-xl font-bold text-white">Connect Your Freighter Wallet</h2>
-          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-400">
+          <DroppingHeading
+            lines={['Connect Your Freighter Wallet']}
+            className="mt-4 text-xl font-black text-[#1d2a1e]"
+          />
+          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#344433]">
             Connect the Stellar wallet you want to bind to your one-time SEP-12 identity
             credential.
           </p>
@@ -149,55 +211,56 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
             type="button"
             onClick={connect}
             disabled={isConnecting}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 shadow-lg transition hover:opacity-95 disabled:opacity-60"
+            className="rc-sans mt-6 inline-flex items-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-6 py-3 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#1d2a1e] disabled:opacity-60"
           >
             <Wallet className="h-4 w-4" />
-            <span>{isConnecting ? 'Connecting Freighter...' : '[ ⬡ Connect Freighter ]'}</span>
+            <span>{isConnecting ? 'Connecting Freighter...' : 'Connect Freighter'}</span>
           </button>
         </div>
       ) : kycStatus === 'BANNED' ? (
-        <div className="relative overflow-hidden rounded-3xl border border-rose-500/40 bg-gradient-to-br from-rose-950/50 via-[#080e1a] to-[#080e1a] p-6 shadow-xl sm:p-8">
-          <span className="pointer-events-none absolute left-4 top-3 select-none font-mono text-[10px] text-rose-400/80">
+        <div className="rc-paper relative overflow-hidden rounded-[24px] border-2 border-[#1d2a1e] bg-[#ffe4d6] p-6 shadow-[6px_6px_0_#1d2a1e] sm:p-8">
+          <span className="pointer-events-none absolute left-4 top-2.5 select-none font-mono text-[9px] font-bold text-rose-800">
             ⌜ COMPLIANCE_LOCK // 6_STRIKE_DEFAULT ⌝
           </span>
           <div className="mt-2 flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-500/40 bg-rose-500/15">
-              <Ban className="h-6 w-6 text-rose-400" />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-[#1d2a1e] bg-white shadow-[3px_3px_0_#1d2a1e]">
+              <Ban className="h-6 w-6 text-rose-700" />
             </div>
             <div className="space-y-2">
-              <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-rose-400">
+              <div className="rc-sans text-[11px] font-black uppercase tracking-wider text-rose-800">
                 ● IDENTITY NULLIFIER SUSPENDED
               </div>
-              <h2 className="text-lg font-bold text-white">
-                Identity &amp; Wallet Suspended (6 Overdue Strikes)
-              </h2>
-              <p className="text-xs leading-relaxed text-rose-200/85">
+              <DroppingHeading
+                lines={['Identity & Wallet Suspended (6 Overdue Strikes)']}
+                className="text-lg font-black text-[#1d2a1e]"
+              />
+              <p className="text-xs leading-relaxed text-[#344433]">
                 This wallet and its bound SEP-12 identity nullifier are flagged as{' '}
-                <strong>BANNED</strong> due to reaching 6 overdue loan periods. New credit draws
-                and multi-wallet re-registrations with this government ID are blocked across the
-                protocol until the defaulted debt plus the 50% rehabilitation penalty is settled
-                on-chain.
+                <strong className="text-rose-900">BANNED</strong> due to reaching 6 overdue loan
+                periods. Remittances, credit draws, LP deposits/withdrawals, and multi-wallet
+                re-registrations with this government ID are blocked across the protocol until the
+                defaulted debt plus the 50% rehabilitation penalty is settled on-chain.
               </p>
             </div>
           </div>
         </div>
       ) : kycStatus === 'VERIFIED' && kycRecord ? (
-        <div className="relative overflow-hidden rounded-3xl border border-emerald-500/35 bg-[#080e1a] p-6 shadow-xl sm:p-8">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
-          <span className="pointer-events-none absolute left-4 top-3 select-none font-mono text-[10px] text-emerald-400/80">
+        <div className="rc-paper relative overflow-hidden rounded-[24px] border-2 border-[#1d2a1e] p-6 shadow-[6px_6px_0_#1d2a1e] sm:p-8">
+          <span className="pointer-events-none absolute left-4 top-2.5 select-none font-mono text-[9px] font-bold text-[#166534]">
             ⌜ CREDENTIAL_ACTIVE // BOUND_ON_CHAIN ⌝
           </span>
 
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-4 border-b-2 border-dashed border-[#1d2a1e]/30 pb-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/35 bg-emerald-500/15">
-                <CheckCircle2 className="h-6 w-6 text-emerald-400" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#1d2a1e] bg-[#dff2d6] shadow-[2px_2px_0_#1d2a1e]">
+                <CheckCircle2 className="h-6 w-6 text-[#166534]" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-white">
-                  SEP-12 Identity Verified &amp; Bound On-Chain
-                </h2>
-                <p className="font-mono text-xs text-slate-400">
+                <DroppingHeading
+                  lines={['SEP-12 Identity Verified & Bound On-Chain']}
+                  className="text-lg font-black text-[#1d2a1e]"
+                />
+                <p className="font-mono text-xs font-bold text-[#4a5a4a]">
                   ATTESTED ON {kycRecord.registered_at_ist} IST
                 </p>
               </div>
@@ -205,44 +268,46 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
             <button
               type="button"
               onClick={() => setActivePage('dashboard')}
-              className="rounded-xl bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 transition hover:opacity-95"
+              className="rc-sans rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-5 py-2 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5"
             >
               Open Credit Vault →
             </button>
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-4">
-              <div className="font-mono text-[10px] uppercase text-slate-400">Legal Name</div>
-              <div className="mt-1 text-sm font-bold text-white">{kycRecord.full_name}</div>
+            <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fffdf4] p-4">
+              <div className="rc-sans text-[10px] font-black uppercase text-[#5a6a5a]">
+                Legal Name
+              </div>
+              <div className="mt-1 text-sm font-black text-[#1d2a1e]">{kycRecord.full_name}</div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-4">
-              <div className="font-mono text-[10px] uppercase text-slate-400">
+            <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fffdf4] p-4">
+              <div className="rc-sans text-[10px] font-black uppercase text-[#5a6a5a]">
                 Verified Document
               </div>
-              <div className="mt-1 font-mono text-xs font-semibold text-slate-200">
+              <div className="mt-1 font-mono text-xs font-bold text-[#1d2a1e]">
                 {kycRecord.country_code} · {kycRecord.id_type} ({kycRecord.masked_id})
               </div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-4">
-              <div className="font-mono text-[10px] uppercase text-slate-400">
+            <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#dff2d6] p-4">
+              <div className="rc-sans text-[10px] font-black uppercase text-[#166534]">
                 Bound Stellar Wallet
               </div>
-              <div className="mt-1 font-mono text-xs font-bold text-emerald-300">
+              <div className="mt-1 font-mono text-xs font-black text-[#166534]">
                 {shortenAddress(kycRecord.wallet_address, 8, 8)}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-4 sm:col-span-2">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase text-slate-400">
+            <div className="rc-ledger rounded-xl border-2 border-[#1d2a1e] p-4 shadow-[3px_3px_0_#1d2a1e] sm:col-span-2">
+              <div className="rc-sans flex items-center justify-between text-[10px] font-black uppercase text-[#5a6a5a]">
                 <span>On-Chain Salted SHA-256 Nullifier (Zero-PII Sybil Hash)</span>
                 <button
                   type="button"
                   onClick={() => handleCopyNullifier(kycRecord.kyc_nullifier)}
-                  className="inline-flex items-center gap-1 text-cyan-300 hover:text-white"
+                  className="inline-flex items-center gap-1 font-black text-[#166534] underline"
                 >
                   {copiedNullifier ? (
                     <>
-                      <Check className="h-3 w-3 text-emerald-400" />
+                      <Check className="h-3 w-3 text-[#166534]" />
                       <span>Copied</span>
                     </>
                   ) : (
@@ -253,12 +318,12 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
                   )}
                 </button>
               </div>
-              <div className="mt-1 truncate font-mono text-xs text-cyan-300">
+              <div className="mt-1 truncate font-mono text-xs font-bold text-[#1d2a1e]">
                 0x{kycRecord.kyc_nullifier}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-4">
-              <div className="font-mono text-[10px] uppercase text-slate-400">
+            <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fff3c4] p-4">
+              <div className="rc-sans text-[10px] font-black uppercase text-[#8a5a17]">
                 Soroban Attestation Tx
               </div>
               {kycRecord.onchain_tx_hash ? (
@@ -266,13 +331,13 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
                   href={getExplorerTxUrl(kycRecord.onchain_tx_hash)}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-1 inline-flex items-center gap-1 font-mono text-xs font-bold text-emerald-400 hover:underline"
+                  className="mt-1 inline-flex items-center gap-1 font-mono text-xs font-black text-[#166534] underline"
                 >
                   <span>{shortenAddress(kycRecord.onchain_tx_hash, 8, 6)}</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
               ) : (
-                <div className="mt-1 font-mono text-xs text-slate-400">CONFIRMED</div>
+                <div className="mt-1 font-mono text-xs font-bold text-[#1d2a1e]">CONFIRMED</div>
               )}
             </div>
           </div>
@@ -282,22 +347,25 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
           {/* Registration Form */}
           <form
             onSubmit={handleSubmit}
-            className="relative space-y-4 overflow-hidden rounded-3xl border border-slate-800/90 bg-[#080e1a] p-6 shadow-xl lg:col-span-8"
+            className="rc-paper relative space-y-4 overflow-hidden rounded-[24px] border-2 border-[#1d2a1e] p-6 shadow-[6px_6px_0_#1d2a1e] lg:col-span-8"
           >
-            <span className="pointer-events-none absolute left-4 top-2.5 select-none font-mono text-[9px] text-slate-500">
+            <span className="pointer-events-none absolute left-4 top-2.5 select-none font-mono text-[9px] font-bold text-[#5a6a5a]">
               ⌜ CUSTOMER_ATTESTATION_FORM ⌝
             </span>
 
-            <div className="mt-2 border-b border-slate-800 pb-3.5">
-              <h2 className="text-base font-bold text-white">Submit SEP-12 Customer KYC</h2>
-              <p className="mt-0.5 font-mono text-xs text-slate-400">
-                WALLET TO BIND: <span className="text-emerald-300">{address}</span>
+            <div className="mt-2 border-b-2 border-dashed border-[#1d2a1e]/30 pb-3.5">
+              <DroppingHeading
+                lines={['Submit SEP-12 Customer KYC']}
+                className="text-lg font-black text-[#1d2a1e]"
+              />
+              <p className="mt-0.5 font-mono text-xs font-bold text-[#4a5a4a]">
+                WALLET TO BIND: <span className="text-[#166534]">{address}</span>
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-slate-300">
+                <label className="rc-sans mb-1 block text-[11px] font-black uppercase tracking-wider text-[#1d2a1e]">
                   01 // Full Legal Name
                 </label>
                 <input
@@ -307,12 +375,12 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   disabled={isKycLoading}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:border-cyan-400 focus:outline-none"
+                  className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 text-sm font-medium text-[#1d2a1e] placeholder-[#8a9a8a] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-slate-300">
+                <label className="rc-sans mb-1 block text-[11px] font-black uppercase tracking-wider text-[#1d2a1e]">
                   02 // Contact Email
                 </label>
                 <input
@@ -322,19 +390,19 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={isKycLoading}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:border-cyan-400 focus:outline-none"
+                  className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 text-sm font-medium text-[#1d2a1e] placeholder-[#8a9a8a] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-slate-300">
+                <label className="rc-sans mb-1 block text-[11px] font-black uppercase tracking-wider text-[#1d2a1e]">
                   03 // Country Code (ISO)
                 </label>
                 <select
                   value={countryCode}
                   onChange={(e) => setCountryCode(e.target.value)}
                   disabled={isKycLoading}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 text-sm font-bold text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none"
                 >
                   <option value="IN">IN · India</option>
                   <option value="PH">PH · Philippines</option>
@@ -346,14 +414,14 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
               </div>
 
               <div>
-                <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-slate-300">
+                <label className="rc-sans mb-1 block text-[11px] font-black uppercase tracking-wider text-[#1d2a1e]">
                   04 // Government ID Type
                 </label>
                 <select
                   value={idType}
                   onChange={(e) => setIdType(e.target.value)}
                   disabled={isKycLoading}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 text-sm font-bold text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none"
                 >
                   <option value="AADHAAR">National ID / Aadhaar</option>
                   <option value="PASSPORT">International Passport</option>
@@ -364,7 +432,7 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
             </div>
 
             <div>
-              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-slate-300">
+              <label className="rc-sans mb-1 block text-[11px] font-black uppercase tracking-wider text-[#1d2a1e]">
                 05 // Government ID Number (Hashed via Salted SHA-256)
               </label>
               <input
@@ -374,28 +442,28 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
                 value={idNumber}
                 onChange={(e) => setIdNumber(e.target.value)}
                 disabled={isKycLoading}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono text-sm text-white placeholder-slate-600 focus:border-amber-400 focus:outline-none"
+                className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 font-mono text-sm font-bold text-[#1d2a1e] placeholder-[#8a9a8a] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none"
               />
             </div>
 
             {(formError || kycError) && (
-              <div className="flex items-start gap-2 rounded-xl border border-rose-500/35 bg-rose-950/60 p-3 text-xs text-rose-200">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <div className="flex items-start gap-2 rounded-xl border-2 border-[#1d2a1e] bg-[#ffe4d6] p-3 text-xs font-bold text-[#7f1d1d]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
                 <span>{formError || kycError}</span>
               </div>
             )}
 
             {successTxHash && (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-950/60 p-3 text-xs text-emerald-200">
+              <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#1d2a1e] bg-[#dff2d6] p-3 text-xs font-bold text-[#166534]">
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                  <CheckCircle2 className="h-4 w-4 text-[#166534]" />
                   Identity verified and bound on Stellar Testnet!
                 </span>
                 <a
                   href={getExplorerTxUrl(successTxHash)}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono font-bold underline"
+                  className="font-mono font-black underline"
                 >
                   View Tx ↗
                 </a>
@@ -405,7 +473,7 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
             <button
               type="submit"
               disabled={isKycLoading}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:opacity-95 disabled:opacity-60"
+              className="rc-sans inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-5 py-3 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#1d2a1e] disabled:translate-y-0 disabled:opacity-60"
             >
               {isKycLoading ? (
                 <>
@@ -415,33 +483,35 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
               ) : (
                 <>
                   <UserCheck className="h-4 w-4" />
-                  <span>[ ✓ Verify Identity &amp; Bind Wallet ]</span>
+                  <span>Verify Identity &amp; Bind Wallet</span>
                 </>
               )}
             </button>
           </form>
 
-          {/* Privacy & Anti-Sybil Sidebar */}
-          <div className="space-y-4 lg:col-span-4">
-            <div className="rounded-2xl border border-slate-800/90 bg-[#080e1a] p-5 shadow-lg">
-              <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-emerald-400">
+          {/* Privacy & Anti-Sybil Sidebar (Sticky Note Cards) */}
+          <div className="space-y-5 lg:col-span-4">
+            <div className="rc-tape -rotate-1 rounded-sm border-2 border-[#1d2a1e] bg-[#dff2d6] p-5 shadow-[5px_5px_0_#1d2a1e]">
+              <div className="rc-sans flex items-center gap-2 text-xs font-black uppercase text-[#166534]">
                 <Lock className="h-4 w-4" />
                 <span>Zero-PII On-Chain</span>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-slate-400">
+              <p className="mt-2 text-xs leading-relaxed text-[#344433]">
                 Your raw government ID number is never written to Google Sheets or Stellar. The
                 Anchor computes{' '}
-                <code className="text-cyan-300">SHA256(salt + country + type + id)</code> and
-                stores only the 32-byte nullifier on-chain.
+                <code className="rounded bg-white px-1 font-mono font-bold text-[#166534]">
+                  SHA256(salt + country + type + id)
+                </code>{' '}
+                and stores only the 32-byte nullifier on-chain.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-800/90 bg-[#080e1a] p-5 shadow-lg">
-              <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-cyan-400">
+            <div className="rc-tape rotate-1 rounded-sm border-2 border-[#1d2a1e] bg-[#fff3c4] p-5 shadow-[5px_5px_0_#1d2a1e]">
+              <div className="rc-sans flex items-center gap-2 text-xs font-black uppercase text-[#8a5a17]">
                 <ShieldCheck className="h-4 w-4" />
                 <span>One Wallet Per Human</span>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-slate-400">
+              <p className="mt-2 text-xs leading-relaxed text-[#344433]">
                 Because RemitCredit offers <strong>0% collateral</strong> credit lines at 50%
                 rolling 8-inflow LTV, enforcing a 1-to-1 human-to-wallet binding prevents Sybil
                 attacks and multi-wallet default evasion.

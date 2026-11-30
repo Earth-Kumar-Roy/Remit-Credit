@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CheckCircle2, RotateCw, Wallet } from 'lucide-react';
+import { ArrowRight, CheckCircle2, RotateCw, Terminal, Wallet } from 'lucide-react';
 import { getExplorerContractUrl, STELLAR_CONFIG } from '@/config/stellar';
 import { useWallet } from '@/context/WalletContext';
 import { PoolStatsData, ProtocolConfigData } from '@/hooks/useBorrowerProfile';
@@ -429,6 +429,38 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
               </div>
             )}
           </div>
+        </div>
+      </section>
+
+      {/* NEW: OPENING INSTRUCTIONS & TEST USDC SETUP NOTICE BANNER */}
+      <section className="rc-paper rounded-[24px] border-2 border-[#1d2a1e] bg-[#fff3c4] p-5 shadow-[6px_6px_0_#1d2a1e] sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-[#1d2a1e] bg-white p-2.5 shadow-[2px_2px_0_#1d2a1e]">
+              <Terminal className="h-6 w-6 text-[#8a5a17]" />
+            </div>
+            <div>
+              <div className="rc-sans inline-flex items-center gap-1.5 rounded-full border border-[#8a5a17] bg-white px-2.5 py-0.5 text-[10px] font-black uppercase text-[#8a5a17]">
+                ⚠️ BEFORE USING · TESTNET SETUP REQUIRED
+              </div>
+              <h2 className="mt-1 text-xl font-black text-[#1d2a1e]">
+                New Wallets Start with 0.00 USDC — Fund Test USDCs First
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#344433] sm:text-sm">
+                Before sending remittances (min 100 USDC), supplying LP liquidity (min 100 USDC), or
+                borrowing, ensure your connected Freighter wallet is on <strong>Stellar Testnet</strong>,
+                has an active USDC trustline, and is filled with Testnet USDC using the Soroban CLI.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setActivePage('status')}
+            className="rc-sans inline-flex items-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-5 py-3 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5"
+          >
+            <span>View Protocol Setup &amp; CLI Guide →</span>
+          </button>
         </div>
       </section>
 

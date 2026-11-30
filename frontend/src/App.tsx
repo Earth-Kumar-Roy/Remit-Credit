@@ -100,7 +100,8 @@ const AppContent: React.FC = () => {
   }, [address, handleFullSync]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100 selection:bg-amber-500/30 selection:text-amber-200">
+    <div className="flex min-h-screen flex-col bg-[#f2e7b8] text-[#1d2a1e] font-serif antialiased selection:bg-[#166534]/20 selection:text-[#166534]">
+            
       <Navbar
         usdcBalance={usdcBalance}
         kycStatus={kycStatus}

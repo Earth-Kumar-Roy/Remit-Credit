@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -108,6 +108,26 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
   } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const wasHeadingVisible = useRef(false);
+  const [headingDropKey, setHeadingDropKey] = useState(0);
+
+  useEffect(() => {
+    const el = headingRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? false;
+        if (visible && !wasHeadingVisible.current) setHeadingDropKey((k) => k + 1);
+        wasHeadingVisible.current = visible;
+      },
+      { threshold: 0.25 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const titleWords = ['SEP-31', 'Cross-Border', 'Remittance', 'Corridor'];
   const isKycVerified = Boolean(address) && kycStatus === 'VERIFIED';
 
   useEffect(() => {
@@ -294,46 +314,49 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-slate-800/90 bg-[#080e1a] p-6 shadow-2xl sm:p-8">
-      {/* CAD Grid & Top Accent */}
-      <div className="pointer-events-none absolute inset-0 opacity-15">
-        <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="remitSimGrid" width="36" height="36" patternUnits="userSpaceOnUse">
-              <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#1e293b" strokeWidth="0.8" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#remitSimGrid)" />
-        </svg>
+    <div className="rc-paper relative overflow-hidden rounded-[24px] border-2 border-[#1d2a1e] p-6 text-[#1d2a1e] shadow-[6px_6px_0_#1d2a1e] sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#1d2a1e]/30 pb-3">
+        <span className="rc-sans text-[10px] font-black uppercase tracking-widest text-[#166534]">
+          ⌜ SEP-31_WIRE_ROUTER // EXACT_DELIVERY · MIN $100 · KYC_REQUIRED ⌝
+        </span>
+        <span className="rc-stamp px-2.5 py-0.5 font-mono text-[10px] font-black">
+          DISPATCH DESK
+        </span>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent" />
-      <span className="pointer-events-none absolute left-4 top-3 select-none font-mono text-[10px] text-cyan-400/70">
-        ⌜ SEP-31_WIRE_ROUTER // EXACT_DELIVERY · MIN $100 · KYC_REQUIRED ⌝
-      </span>
-      <span className="pointer-events-none absolute right-4 top-3 select-none font-mono text-[10px] text-amber-400/70">
-        [+]
-      </span>
 
-      <div className="relative z-10 mt-2 space-y-6">
+      <div className="mt-5 space-y-6">
         {/* Header + Amount Presets */}
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800/80 pb-5">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-dashed border-[#1d2a1e]/30 pb-5">
           <div>
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-cyan-400">
+            <div className="rc-sans flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#166534]">
               <Globe2 className="h-3.5 w-3.5" />
               <span>ATOMIC CROSS-BORDER SETTLEMENT</span>
             </div>
-            <h2 className="mt-1 text-lg font-bold text-white">
-              SEP-31 Cross-Border Remittance Corridor
+            <h2
+              ref={headingRef}
+              key={headingDropKey}
+              className="mt-1 text-2xl font-black tracking-tight text-[#1d2a1e] sm:text-3xl"
+              aria-label="SEP-31 Cross-Border Remittance Corridor"
+            >
+              {titleWords.map((w, i) => (
+                <span
+                  key={i}
+                  className="rc-word mr-[0.24em]"
+                  style={{ animationDelay: `${i * 0.16}s` }}
+                >
+                  {w}
+                </span>
+              ))}
             </h2>
-            <p className="mt-0.5 max-w-2xl text-xs text-slate-400">
-              Minimum transfer: <strong className="text-amber-300">100.00 USDC</strong>. Recipient
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#344433] sm:text-sm">
+              Minimum transfer: <strong className="text-[#8a5a17]">100.00 USDC</strong>. Recipient
               receives 100% of your entered payout (or {waterfallRepayPct}%/{waterfallDirectPct}%
               waterfall split if a loan is active), while the {formatBps(remitFeeBps)} fee (capped
               at ${formatUsdc(remitFeeCap, 0)} USDC) funds the First-Loss Backstop Reserve.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 font-mono">
+          <div className="rc-sans flex flex-wrap items-center gap-2">
             {[100, 250, 500, 1000].map((preset) => (
               <button
                 key={preset}
@@ -343,10 +366,10 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
                   setAmountUsdc(String(preset));
                   setErrorMsg(null);
                 }}
-                className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-45 ${
+                className={`rounded-full border-2 border-[#1d2a1e] px-3 py-1 text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-45 ${
                   Number(amountUsdc) === preset
-                    ? 'border-amber-400 bg-amber-400/15 text-amber-300'
-                    : 'border-slate-800 bg-slate-950/80 text-cyan-200 hover:border-cyan-400/50'
+                    ? 'bg-[#f3c969] text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e]'
+                    : 'bg-[#fffdf4] text-[#1d2a1e] hover:bg-[#eef5e9]'
                 }`}
               >
                 ${preset}
@@ -358,7 +381,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
         {/* Form Controls (Recipient Address + Net Payout + Send Button) */}
         <form onSubmit={handleAtomicRemittance} className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-slate-400">
+            <label className="rc-sans mb-1.5 block text-[11px] font-black uppercase tracking-wider text-[#1d2a1e]">
               01 // Recipient Beneficiary Address (G...)
             </label>
             <input
@@ -370,12 +393,12 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
                 setErrorMsg(null);
               }}
               disabled={isSending || (Boolean(address) && !isKycVerified)}
-              className="w-full rounded-xl border border-slate-700/90 bg-slate-950 px-3.5 py-2.5 font-mono text-xs text-slate-100 placeholder-slate-600 focus:border-cyan-400 focus:outline-none disabled:opacity-50"
+              className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 font-mono text-xs font-bold text-[#1d2a1e] placeholder-[#8a9a8a] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none disabled:opacity-50"
             />
           </div>
 
           <div className="lg:col-span-3">
-            <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-slate-400">
+            <label className="rc-sans mb-1.5 block text-[11px] font-black uppercase tracking-wider text-[#1d2a1e]">
               02 // Net Payout (Min 100 USDC)
             </label>
             <input
@@ -388,7 +411,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
                 setErrorMsg(null);
               }}
               disabled={isSending || (Boolean(address) && !isKycVerified)}
-              className="tabular-nums w-full rounded-xl border border-slate-700/90 bg-slate-950 px-3.5 py-2.5 font-mono text-sm font-bold text-white focus:border-amber-400 focus:outline-none disabled:opacity-50"
+              className="tabular-nums w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 font-mono text-sm font-black text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none disabled:opacity-50"
             />
           </div>
 
@@ -404,7 +427,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
                 !validPreview ||
                 insufficientBalance
               }
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.25)] transition hover:opacity-95 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:from-slate-800 disabled:via-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:shadow-none"
+              className="rc-sans inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#1d2a1e] disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-[#d5d0be] disabled:text-[#6a7268] disabled:shadow-none"
             >
               {isSending ? (
                 <>
@@ -426,51 +449,55 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
           </div>
         </form>
 
-        {/* Live Cryptographic FX & Settlement Quotation Box */}
+        {/* Live Cryptographic FX & Settlement Quotation Slip */}
         {validPreview && quoteGrossStroops > 0n && !isSelfTransfer && (
-          <div className="rounded-2xl border border-slate-800/90 bg-slate-950/90 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5 font-mono text-[10px]">
-              <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-amber-300">
-                <Receipt className="h-3.5 w-3.5 text-amber-400" />
+          <div className="rc-ledger rounded-2xl border-2 border-[#1d2a1e] p-4 shadow-[4px_4px_0_#1d2a1e]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#1d2a1e]/30 pb-2.5">
+              <span className="rc-sans inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#8a5a17]">
+                <Receipt className="h-3.5 w-3.5 text-[#8a5a17]" />
                 LIVE SEP-31 SETTLEMENT QUOTATION
               </span>
-              <span className="text-slate-400">
+              <span className="rc-sans text-[11px] font-bold text-[#4a5a4a]">
                 {quoteCapped
                   ? `FEE CAP APPLIED ($${formatUsdc(remitFeeCap)} MAX)`
                   : `STANDARD ${formatBps(remitFeeBps)} BACKSTOP FEE`}
               </span>
             </div>
 
-            <div className="mt-3 grid grid-cols-1 gap-3 font-mono text-xs sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-                <div className="text-[10px] uppercase text-slate-400">1. Recipient Net Delivery</div>
-                <div className="tabular-nums mt-1 text-base font-bold text-emerald-400">
+            <div className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
+              <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#dff2d6] p-3">
+                <div className="rc-sans text-[10px] font-black uppercase text-[#166534]">
+                  1. Recipient Net Delivery
+                </div>
+                <div className="tabular-nums mt-1 text-lg font-black text-[#166534]">
                   {formatUsdc(quoteNetStroops)} USDC
                 </div>
-                <div className="mt-0.5 text-[10px] text-slate-500">
+                <div className="rc-hand mt-0.5 text-xs text-[#344433]">
                   100% guaranteed delivery
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-                <div className="flex items-center gap-1 text-[10px] uppercase text-slate-400">
-                  <ShieldCheck className="h-3.5 w-3.5 text-cyan-400" />
+              <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fff3c4] p-3">
+                <div className="rc-sans flex items-center gap-1 text-[10px] font-black uppercase text-[#8a5a17]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#8a5a17]" />
                   <span>2. Backstop Reserve Cut</span>
                 </div>
-                <div className="tabular-nums mt-1 text-base font-bold text-cyan-300">
+                <div className="tabular-nums mt-1 text-lg font-black text-[#8a5a17]">
                   +{formatUsdc(quoteFeeStroops)} USDC
                 </div>
-                <div className="mt-0.5 text-[10px] text-slate-500">
+                <div className="rc-hand mt-0.5 text-xs text-[#344433]">
                   {formatBps(remitFeeBps)} (capped at ${formatUsdc(remitFeeCap, 0)})
                 </div>
               </div>
 
-              <div className="rounded-xl border border-amber-500/30 bg-slate-900/80 p-3">
-                <div className="text-[10px] uppercase text-amber-300">3. Total Sender Debit</div>
-                <div className="tabular-nums mt-1 text-base font-bold text-white">
+              <div className="rounded-xl border-2 border-[#1d2a1e] bg-white p-3">
+                <div className="rc-sans text-[10px] font-black uppercase text-[#1d2a1e]">
+                  3. Total Sender Debit
+                </div>
+                <div className="tabular-nums mt-1 text-lg font-black text-[#1d2a1e]">
                   {formatUsdc(quoteGrossStroops)} USDC
                 </div>
-                <div className="mt-0.5 text-[10px] text-slate-400">
+                <div className="rc-sans mt-0.5 text-[10px] font-bold text-[#5a6a5a]">
                   {address && typeof usdcBalance === 'bigint'
                     ? `Wallet: ${formatUsdc(usdcBalance)} USDC`
                     : 'Connect Freighter to check balance'}
@@ -479,19 +506,19 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
             </div>
 
             {/* Recipient Routing Scenario Preview */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-900/50 px-3.5 py-2 font-mono text-[11px] text-slate-300">
-              <span className="inline-flex items-center gap-1.5 text-cyan-300">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-[#1d2a1e]/40 bg-white px-3.5 py-2 text-xs text-[#1d2a1e]">
+              <span className="rc-sans inline-flex items-center gap-1.5 font-black text-[#166534]">
                 <SplitSquareVertical className="h-3.5 w-3.5" />
                 IF RECIPIENT HAS ACTIVE LOAN:
               </span>
-              <span className="flex items-center gap-2">
+              <span className="rc-sans flex flex-wrap items-center gap-2 font-semibold">
                 <span>
-                  On-Time: <strong className="text-amber-300">{waterfallRepayPct}%</strong> loan /{' '}
-                  <strong className="text-emerald-300">{waterfallDirectPct}%</strong> direct
+                  On-Time: <strong className="text-[#8a5a17]">{waterfallRepayPct}%</strong> loan /{' '}
+                  <strong className="text-[#166534]">{waterfallDirectPct}%</strong> direct
                 </span>
-                <ArrowRight className="h-3 w-3 text-slate-600" />
+                <ArrowRight className="h-3 w-3 text-[#5a6a5a]" />
                 <span>
-                  Overdue: <strong className="text-rose-300">100%</strong> debt sweep
+                  Overdue: <strong className="text-rose-700">100%</strong> debt sweep
                 </span>
               </span>
             </div>
@@ -499,9 +526,9 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
         )}
 
         {!address && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-500/35 bg-cyan-950/40 px-4 py-3 text-xs text-cyan-200">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#1d2a1e] bg-[#eef5e9] px-4 py-3 text-xs font-bold text-[#1d2a1e] shadow-[3px_3px_0_#1d2a1e]">
             <div className="flex items-center gap-2">
-              <Wallet className="h-4 w-4 shrink-0 text-cyan-400" />
+              <Wallet className="h-4 w-4 shrink-0 text-[#166534]" />
               <span>
                 Connect your Freighter wallet and complete SEP-12 KYC verification to dispatch
                 cross-border remittances.
@@ -511,7 +538,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
               type="button"
               onClick={connect}
               disabled={isConnecting}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-400 px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-950 transition hover:bg-cyan-300 disabled:opacity-60"
+              className="rc-sans inline-flex items-center gap-1.5 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-4 py-1.5 text-[11px] font-black uppercase tracking-wider text-white shadow-[2px_2px_0_#1d2a1e] transition hover:-translate-y-0.5 disabled:opacity-60"
             >
               <Wallet className="h-3.5 w-3.5" />
               <span>{isConnecting ? 'Connecting...' : 'Connect Freighter'}</span>
@@ -520,9 +547,9 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
         )}
 
         {address && !isKycVerified && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-950/50 px-4 py-3 text-xs text-amber-200">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#1d2a1e] bg-[#fff3c4] px-4 py-3 text-xs font-bold text-[#1d2a1e] shadow-[3px_3px_0_#1d2a1e]">
             <div className="flex items-center gap-2">
-              <Lock className="h-4 w-4 shrink-0 text-amber-400" />
+              <Lock className="h-4 w-4 shrink-0 text-[#8a5a17]" />
               <span>
                 {kycStatus === 'BANNED'
                   ? 'Account Suspended (6 Overdue Strikes): Remittance transfers are disabled until rehabilitated.'
@@ -533,7 +560,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
               <button
                 type="button"
                 onClick={() => setActivePage('kyc')}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-950 transition hover:bg-amber-300"
+                className="rc-sans inline-flex items-center gap-1.5 rounded-full border-2 border-[#1d2a1e] bg-[#f3c969] px-4 py-1.5 text-[11px] font-black uppercase tracking-wider text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e] transition hover:-translate-y-0.5"
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
                 <span>Verify KYC Now</span>
@@ -543,8 +570,8 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
         )}
 
         {isBelowMinimum && (
-          <div className="flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-950/60 px-3.5 py-2.5 text-xs text-amber-200">
-            <AlertCircle className="h-4 w-4 shrink-0 text-amber-400" />
+          <div className="flex items-center gap-2 rounded-xl border-2 border-[#1d2a1e] bg-[#fff3c4] px-3.5 py-2.5 text-xs font-bold text-[#8a5a17]">
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#8a5a17]" />
             <span>
               Minimum cross-border remittance amount is <strong>100.00 USDC</strong>.
             </span>
@@ -552,8 +579,8 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
         )}
 
         {isSelfTransfer && (
-          <div className="flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-950/60 px-3.5 py-2.5 text-xs text-amber-200">
-            <AlertCircle className="h-4 w-4 shrink-0 text-amber-400" />
+          <div className="flex items-center gap-2 rounded-xl border-2 border-[#1d2a1e] bg-[#fff3c4] px-3.5 py-2.5 text-xs font-bold text-[#8a5a17]">
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#8a5a17]" />
             <span>
               You cannot send a remittance to your own connected wallet. Enter a different recipient
               Stellar address.
@@ -562,8 +589,8 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
         )}
 
         {insufficientBalance && (
-          <div className="flex items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-950/60 px-3.5 py-2.5 text-xs text-rose-200">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+          <div className="flex items-center gap-2 rounded-xl border-2 border-[#1d2a1e] bg-[#ffe4d6] px-3.5 py-2.5 text-xs font-bold text-[#7f1d1d]">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-700" />
             <span>
               Insufficient USDC balance for quoted debit of{' '}
               <strong>{formatUsdc(quoteGrossStroops)} USDC</strong> (available:{' '}
@@ -573,16 +600,16 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
         )}
 
         {errorMsg && (
-          <div className="flex items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-950/60 px-3.5 py-2.5 text-xs text-rose-200">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+          <div className="flex items-center gap-2 rounded-xl border-2 border-[#1d2a1e] bg-[#ffe4d6] px-3.5 py-2.5 text-xs font-bold text-[#7f1d1d]">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-700" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {receipt && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-950/60 px-4 py-3 text-xs text-emerald-200">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#1d2a1e] bg-[#dff2d6] px-4 py-3 text-xs font-bold text-[#166534] shadow-[3px_3px_0_#1d2a1e]">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#166534]" />
               <span>
                 Delivered full <strong>{receipt.netDeliveredUsdc.toFixed(2)} USDC</strong> to
                 recipient ({receipt.totalDebitedUsdc.toFixed(2)} USDC total debited incl.{' '}
@@ -593,7 +620,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
               href={getExplorerTxUrl(receipt.txHash)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-mono font-bold text-emerald-300 underline hover:text-white"
+              className="rc-sans inline-flex items-center gap-1 font-black text-[#1d2a1e] underline hover:text-[#166534]"
             >
               <span>View Atomic Tx</span>
               <ExternalLink className="h-3 w-3" />

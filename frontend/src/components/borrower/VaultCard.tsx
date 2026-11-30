@@ -113,6 +113,25 @@ export const VaultCard: React.FC<VaultCardProps> = ({
   const [rehabError, setRehabError] = useState<string | null>(null);
   const slashTriggeredRef = useRef<string | null>(null);
 
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const wasHeadingVisible = useRef(false);
+  const [headingDropKey, setHeadingDropKey] = useState(0);
+
+  useEffect(() => {
+    const el = headingRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? false;
+        if (visible && !wasHeadingVisible.current) setHeadingDropKey((k) => k + 1);
+        wasHeadingVisible.current = visible;
+      },
+      { threshold: 0.25 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   useEffect(() => {
     const interval = setInterval(() => {
       setNowSecs(BigInt(Math.floor(Date.now() / 1000)));
@@ -120,6 +139,7 @@ export const VaultCard: React.FC<VaultCardProps> = ({
     return () => clearInterval(interval);
   }, []);
 
+  const headingWords = ['Undercollateralized', 'Credit', 'Vault'];
   const isKycOk = kycStatus === 'VERIFIED';
   const isBanned = kycStatus === 'BANNED' || profile.hasDefaulted;
   const hasPoolLiquidity = poolStats.availableLiquidity > 0n;
@@ -212,68 +232,69 @@ export const VaultCard: React.FC<VaultCardProps> = ({
       : null;
 
   return (
-    <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-800/90 bg-[#080e1a] p-6 shadow-xl">
-      {/* Subtle CAD Grid Overlay */}
-      <div className="pointer-events-none absolute inset-0 opacity-15">
-        <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="vaultCardCadGrid" width="32" height="32" patternUnits="userSpaceOnUse">
-              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" strokeWidth="0.8" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#vaultCardCadGrid)" />
-        </svg>
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent" />
-      <span className="pointer-events-none absolute left-3 top-2 select-none font-mono text-[9px] text-slate-500">
+    <div className="rc-paper relative flex flex-col justify-between overflow-hidden rounded-[24px] border-2 border-[#1d2a1e] p-6 text-[#1d2a1e] shadow-[6px_6px_0_#1d2a1e]">
+      <span className="pointer-events-none absolute left-4 top-2.5 select-none font-mono text-[9px] font-bold text-[#5a6a5a]">
         ⌜ VAULT_EXECUTION_CORE ⌝
       </span>
-      <span className="pointer-events-none absolute right-3 top-2 select-none font-mono text-[9px] text-amber-400/70">
+      <span className="pointer-events-none absolute right-4 top-2.5 select-none font-mono text-[9px] font-bold text-[#8a5a17]">
         [+]
       </span>
 
-      <div className="relative z-10 mt-2">
+      <div className="mt-2">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-widest text-amber-400">
+            <div className="rc-sans text-[10px] font-black uppercase tracking-widest text-[#8a5a17]">
               ◈ ZERO-COLLATERAL CREDIT FACILITY
             </div>
-            <div className="mt-0.5 flex items-center gap-2">
-              <h2 className="text-base font-bold text-white">
-                Undercollateralized Credit Vault
+            <div className="mt-0.5 flex flex-wrap items-center gap-2">
+              <h2
+                ref={headingRef}
+                key={headingDropKey}
+                className="text-xl font-black text-[#1d2a1e]"
+                aria-label="Undercollateralized Credit Vault"
+              >
+                {headingWords.map((w, i) => (
+                  <span
+                    key={i}
+                    className="rc-word mr-[0.24em]"
+                    style={{ animationDelay: `${i * 0.16}s` }}
+                  >
+                    {w}
+                  </span>
+                ))}
               </h2>
               {isKycOk && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300 ring-1 ring-emerald-500/35">
+                <span className="rc-sans inline-flex items-center gap-1 rounded-full border border-[#166534] bg-[#dff2d6] px-2.5 py-0.5 text-[10px] font-black text-[#166534]">
                   <ShieldCheck className="h-3 w-3" />
                   SEP-12 BOUND
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-[#344433]">
               0% upfront crypto collateral · Backed by rolling 8-remittance average (50% LTV) &amp; LP Vault
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-2.5 py-1.5 font-mono text-[11px] font-bold text-cyan-300">
+          <div className="rc-sans flex items-center gap-1.5 rounded-full border-2 border-[#1d2a1e] bg-[#fff3c4] px-3 py-1 text-[11px] font-black text-[#8a5a17] shadow-[2px_2px_0_#1d2a1e]">
             <SplitSquareVertical className="h-3.5 w-3.5" />
             {formatBps(config.waterfallSplitBps)} SPLIT
           </div>
         </div>
 
-        {/* Primary Credit Limit / Active Debt Tectonic Block */}
-        <div className="mt-5 rounded-xl border border-slate-800/90 bg-slate-950/90 p-4">
+        {/* Primary Credit Limit / Active Debt Ledger Box */}
+        <div className="rc-ledger mt-5 rounded-2xl border-2 border-[#1d2a1e] p-4 shadow-[4px_4px_0_#1d2a1e]">
           {activeLoan && liveLoan ? (
             <div className="space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                <span className="rc-sans text-[11px] font-black uppercase tracking-wider text-[#8a5a17]">
                   ● ACTIVE LOAN · REMAINING DEBT
                 </span>
                 <div className="flex items-center gap-1.5 font-mono">
                   <span
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold ring-1 ${
+                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold ${
                       liveLoan.liveLatePeriods > 0
-                        ? 'bg-rose-500/15 text-rose-300 ring-rose-500/40'
-                        : 'bg-slate-900 text-slate-300 ring-slate-700'
+                        ? 'border-rose-700 bg-[#ffe4d6] text-rose-800'
+                        : 'border-[#1d2a1e]/40 bg-white text-[#1d2a1e]'
                     }`}
                   >
                     <AlertTriangle className="h-3 w-3" />
@@ -281,10 +302,10 @@ export const VaultCard: React.FC<VaultCardProps> = ({
                   </span>
                   {dueInfo && (
                     <span
-                      className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[10px] font-bold ring-1 ${
+                      className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-[10px] font-bold ${
                         dueInfo.isOverdue || liveLoan.isDefaultedNow
-                          ? 'bg-rose-500/15 text-rose-300 ring-rose-500/40'
-                          : 'bg-amber-500/15 text-amber-300 ring-amber-500/35'
+                          ? 'border-rose-700 bg-[#ffe4d6] text-rose-800'
+                          : 'border-[#8a5a17] bg-[#fff3c4] text-[#8a5a17]'
                       }`}
                     >
                       <Clock className="h-3 w-3" />
@@ -295,53 +316,53 @@ export const VaultCard: React.FC<VaultCardProps> = ({
               </div>
 
               <div className="flex flex-wrap items-baseline gap-2.5">
-                <div className="tabular-nums font-mono text-3xl font-extrabold text-white">
+                <div className="tabular-nums text-3xl font-black text-[#1d2a1e]">
                   {formatUsdc(liveLoan.liveRemainingDebt)}{' '}
-                  <span className="text-sm font-semibold text-cyan-400">USDC</span>
+                  <span className="rc-sans text-sm font-black text-[#166534]">USDC</span>
                 </div>
                 {liveLoan.pendingPenaltyFee > 0n && (
-                  <span className="rounded-md bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300 ring-1 ring-rose-500/35">
+                  <span className="rounded-md border border-rose-700 bg-[#ffe4d6] px-2 py-0.5 font-mono text-[10px] font-black text-rose-800">
                     +{formatUsdc(liveLoan.pendingPenaltyFee)} USDC LATE FEE
                   </span>
                 )}
               </div>
 
               {/* Explicit Due Date & Principal Breakdown Matrix */}
-              <div className="grid grid-cols-1 gap-2 rounded-lg border border-slate-800/90 bg-slate-900/75 p-3 font-mono text-xs sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 rounded-xl border border-dashed border-[#1d2a1e]/50 bg-white p-3 font-mono text-xs sm:grid-cols-2">
                 <div>
-                  <div className="text-[10px] uppercase text-slate-400">
+                  <div className="text-[10px] font-bold uppercase text-[#5a6a5a]">
                     PRINCIPAL + FEES ({liveLoan.liveLatePeriods} STRIKES)
                   </div>
-                  <div className="tabular-nums mt-0.5 font-bold text-slate-200">
+                  <div className="tabular-nums mt-0.5 font-black text-[#1d2a1e]">
                     {formatUsdc(activeLoan.principal)} +{' '}
                     {formatUsdc(liveLoan.liveTotalOwed - activeLoan.principal)} ={' '}
                     {formatUsdc(liveLoan.liveTotalOwed)} USDC
                   </div>
                 </div>
                 <div>
-                  <div className="flex items-center gap-1 text-[10px] uppercase text-amber-300">
+                  <div className="flex items-center gap-1 text-[10px] font-bold uppercase text-[#8a5a17]">
                     <CalendarClock className="h-3.5 w-3.5" />
                     {liveLoan.liveLatePeriods > 0
                       ? 'NEXT STRIKE WINDOW (IST)'
                       : '30-DAY MATURITY (IST)'}
                   </div>
-                  <div className="tabular-nums mt-0.5 font-bold text-white">
+                  <div className="tabular-nums mt-0.5 font-black text-[#1d2a1e]">
                     {formatUnixToIST(liveLoan.effectiveDueAt)}
                   </div>
                 </div>
               </div>
 
               <div>
-                <div className="mb-1 flex justify-between font-mono text-[11px] text-slate-400">
+                <div className="mb-1 flex justify-between font-mono text-[11px] text-[#344433]">
                   <span>REPAID VIA WATERFALL / DIRECT</span>
-                  <span className="tabular-nums font-semibold text-emerald-400">
+                  <span className="tabular-nums font-black text-[#166534]">
                     {formatUsdc(repaidAmount)} / {formatUsdc(liveLoan.liveTotalOwed)} USDC (
                     {repaymentPct}%)
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-900">
+                <div className="h-2.5 w-full overflow-hidden rounded-full border border-[#1d2a1e] bg-white">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 transition-all duration-500"
+                    className="h-full rounded-full bg-[#166534] transition-all duration-500"
                     style={{ width: `${Math.min(100, repaymentPct)}%` }}
                   />
                 </div>
@@ -349,41 +370,41 @@ export const VaultCard: React.FC<VaultCardProps> = ({
             </div>
           ) : (
             <div>
-              <div className="flex items-center justify-between font-mono text-[11px]">
-                <span className="uppercase tracking-wider text-slate-400">
+              <div className="rc-sans flex items-center justify-between text-[11px] font-bold">
+                <span className="uppercase tracking-wider text-[#5a6a5a]">
                   AVAILABLE CREDIT CEILING
                 </span>
-                <span className="text-cyan-300">
+                <span className="font-black text-[#166534]">
                   FEE: {formatBps(config.loanFeeBps)} · TERM: FIXED 30D
                 </span>
               </div>
 
-              <div className="tabular-nums mt-1.5 font-mono text-3xl font-extrabold text-emerald-400">
+              <div className="tabular-nums mt-1.5 text-3xl font-black text-[#166534]">
                 {formatUsdc(effectiveMaxBorrow)}{' '}
-                <span className="text-sm font-semibold text-slate-400">USDC</span>
+                <span className="rc-sans text-sm font-bold text-[#4a5a4a]">USDC</span>
               </div>
 
-              <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-400">
-                <span className="rounded-md border border-slate-800 bg-slate-900 px-2 py-0.5">
+              <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] font-bold text-[#1d2a1e]">
+                <span className="rounded-md border border-[#1d2a1e]/40 bg-white px-2 py-0.5">
                   T1: ${formatUsdc(config.tier1Cap, 0)}
                 </span>
-                <span className="rounded-md border border-slate-800 bg-slate-900 px-2 py-0.5">
+                <span className="rounded-md border border-[#1d2a1e]/40 bg-white px-2 py-0.5">
                   T2: ${formatUsdc(config.tier2Cap, 0)}
                 </span>
-                <span className="rounded-md border border-slate-800 bg-slate-900 px-2 py-0.5">
+                <span className="rounded-md border border-[#1d2a1e]/40 bg-white px-2 py-0.5">
                   T3: ${formatUsdc(config.tier3Cap, 0)}
                 </span>
-                <span className="rounded-md border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-amber-300">
+                <span className="rounded-md border border-[#8a5a17] bg-[#fff3c4] px-2 py-0.5 text-[#8a5a17]">
                   T4 MAX: ${formatUsdc(config.tier4Cap, 0)}
                 </span>
-                <span className="rounded-md border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 text-cyan-300">
+                <span className="rounded-md border border-[#166534] bg-[#dff2d6] px-2 py-0.5 text-[#166534]">
                   LP IDLE: ${formatUsdc(poolStats.availableLiquidity)}
                 </span>
               </div>
 
               {!hasPoolLiquidity && (
-                <div className="mt-3 flex items-start gap-2 rounded-lg border border-sky-500/35 bg-sky-950/40 p-2.5 text-[11px] text-sky-200">
-                  <Droplets className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" />
+                <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#1d2a1e]/40 bg-[#eef5e9] p-2.5 text-[11px] text-[#1d2a1e]">
+                  <Droplets className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#166534]" />
                   <span>
                     <strong>LP Vault Liquidity is 0.00 USDC:</strong> Incoming remittances still
                     credit your wallet and build your score, but Liquidity Providers must supply
@@ -391,7 +412,7 @@ export const VaultCard: React.FC<VaultCardProps> = ({
                     <button
                       type="button"
                       onClick={() => setActivePage('pool')}
-                      className="font-semibold underline hover:text-white"
+                      className="font-black text-[#166534] underline"
                     >
                       Liquidity Pool
                     </button>{' '}
@@ -400,13 +421,13 @@ export const VaultCard: React.FC<VaultCardProps> = ({
                 </div>
               )}
 
-              <p className="mt-2.5 text-xs text-slate-400">
+              <p className="mt-2.5 text-xs text-[#344433]">
                 When active, on-time incoming remittances deduct{' '}
-                <span className="font-semibold text-amber-300">
+                <span className="font-bold text-[#8a5a17]">
                   {formatBps(config.waterfallSplitBps)}
                 </span>{' '}
                 of your total loan obligation, while overdue remittances automatically clear{' '}
-                <span className="font-semibold text-emerald-300">100%</span> of remaining debt.
+                <span className="font-bold text-[#166534]">100%</span> of remaining debt.
               </p>
             </div>
           )}
@@ -414,30 +435,30 @@ export const VaultCard: React.FC<VaultCardProps> = ({
       </div>
 
       {/* Action Footer */}
-      <div className="relative z-10 mt-5">
+      <div className="mt-5">
         {!isConnected ? (
-          <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-3 font-mono text-xs text-slate-400">
-            <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
+          <div className="flex items-center gap-2 rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fffdf4] px-4 py-3 font-mono text-xs font-bold text-[#344433]">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-[#8a5a17]" />
             <span>Connect your Freighter wallet to view credit eligibility and draw USDC.</span>
           </div>
         ) : isBanned ? (
-          <div className="space-y-3 rounded-xl border border-rose-500/40 bg-rose-950/60 p-4 text-xs text-rose-200">
+          <div className="space-y-3 rounded-xl border-2 border-[#1d2a1e] bg-[#ffe4d6] p-4 text-xs text-[#1d2a1e] shadow-[3px_3px_0_#1d2a1e]">
             <div className="flex items-start gap-2">
-              <Ban className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <Ban className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
               <div>
-                <div className="font-bold text-white">
+                <div className="font-black text-rose-900">
                   Account &amp; SEP-12 Identity Suspended (6 Overdue Strikes)
                 </div>
-                <p className="mt-1 text-rose-200/90">
+                <p className="mt-1 text-[#344433]">
                   To lift this ban and reimburse LP / First-Loss Backstop reserves, settle your
                   defaulted balance plus a <strong>50% rehabilitation fee</strong>. Your credit
                   history will reset to Tier 0 (0 cycles).
                 </p>
                 {defaultedDebt > 0n && (
-                  <div className="tabular-nums mt-2 rounded-lg border border-rose-500/30 bg-slate-950/80 px-3 py-2 font-mono text-[11px]">
+                  <div className="tabular-nums mt-2 rounded-lg border border-[#1d2a1e]/40 bg-white px-3 py-2 font-mono text-[11px]">
                     DEBT: <strong>{formatUsdc(defaultedDebt)} USDC</strong> + 50% PENALTY:{' '}
                     <strong>{formatUsdc(rehabPenalty)} USDC</strong> ={' '}
-                    <span className="font-bold text-white">
+                    <span className="font-black text-rose-800">
                       {formatUsdc(totalCurePayment)} USDC
                     </span>
                   </div>
@@ -446,7 +467,7 @@ export const VaultCard: React.FC<VaultCardProps> = ({
             </div>
 
             {rehabError && (
-              <div className="rounded-lg border border-rose-400/40 bg-rose-900/50 px-3 py-2 text-[11px] text-rose-100">
+              <div className="rounded-lg border border-rose-700 bg-white px-3 py-2 text-[11px] font-bold text-rose-800">
                 {rehabError}
               </div>
             )}
@@ -455,7 +476,7 @@ export const VaultCard: React.FC<VaultCardProps> = ({
               type="button"
               onClick={handleLiftBan}
               disabled={isRehabbing}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-rose-400 px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 shadow-lg transition hover:from-amber-300 hover:to-rose-300 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rc-sans inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#f3c969] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-[#1d2a1e] shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isRehabbing ? (
                 <>
@@ -475,11 +496,11 @@ export const VaultCard: React.FC<VaultCardProps> = ({
             </button>
           </div>
         ) : activeLoan && liveLoan ? (
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="rc-sans grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <button
               type="button"
               onClick={() => onOpenRepay(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.25)] transition hover:from-emerald-300 hover:to-cyan-300"
+              className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-4 py-3 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>Pay Full ({formatUsdc(liveLoan.liveRemainingDebt)} USDC)</span>
@@ -487,7 +508,7 @@ export const VaultCard: React.FC<VaultCardProps> = ({
             <button
               type="button"
               onClick={() => onOpenRepay(false)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-cyan-200 transition hover:bg-cyan-500/25"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-[#1d2a1e] bg-white px-4 py-3 text-xs font-black uppercase tracking-wider text-[#1d2a1e] shadow-[3px_3px_0_#1d2a1e] transition hover:bg-[#eef5e9]"
             >
               <span>Partial / Custom</span>
               <ArrowUpRight className="h-4 w-4" />
@@ -497,15 +518,15 @@ export const VaultCard: React.FC<VaultCardProps> = ({
           <button
             type="button"
             onClick={() => setActivePage('kyc')}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/45 bg-amber-500/15 px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-amber-200 transition hover:bg-amber-500/25"
+            className="rc-sans inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#f3c969] px-4 py-3 text-xs font-black uppercase tracking-wider text-[#1d2a1e] shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5"
           >
-            <ShieldAlert className="h-4 w-4 text-amber-400" />
-            <span>[ ◈ Complete SEP-12 KYC to Unlock Borrowing ]</span>
+            <ShieldAlert className="h-4 w-4 text-[#8a5a17]" />
+            <span>Complete SEP-12 KYC to Unlock Borrowing</span>
           </button>
         ) : hasActiveLpPosition ? (
-          <div className="space-y-2.5 rounded-xl border border-cyan-500/40 bg-cyan-950/40 p-3.5 text-xs text-cyan-200">
+          <div className="space-y-2.5 rounded-xl border-2 border-[#1d2a1e] bg-[#eef5e9] p-3.5 text-xs text-[#1d2a1e]">
             <div className="flex items-start gap-2">
-              <Droplets className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
+              <Droplets className="mt-0.5 h-4 w-4 shrink-0 text-[#166534]" />
               <span>
                 You currently hold <strong>{formatUsdc(lpDeposit)} USDC</strong> in the LP Vault.
                 Borrowing is disabled while supplying liquidity — withdraw your LP funds instead.
@@ -514,23 +535,23 @@ export const VaultCard: React.FC<VaultCardProps> = ({
             <button
               type="button"
               onClick={() => setActivePage('pool')}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 transition hover:bg-cyan-300"
+              className="rc-sans inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white shadow-[2px_2px_0_#1d2a1e] transition hover:-translate-y-0.5"
             >
               <Droplets className="h-4 w-4" />
               <span>Withdraw Your LP Liquidity ({formatUsdc(lpDeposit)} USDC)</span>
             </button>
           </div>
         ) : profile.needsCleanCycle ? (
-          <div className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-950/50 px-4 py-3 text-xs text-amber-200">
-            <Clock className="h-4 w-4 shrink-0 text-amber-400" />
+          <div className="flex items-center gap-2 rounded-xl border-2 border-[#1d2a1e] bg-[#fff3c4] px-4 py-3 text-xs font-bold text-[#8a5a17]">
+            <Clock className="h-4 w-4 shrink-0 text-[#8a5a17]" />
             <span>
               Previous loan was repaid late. Complete <strong>1 clean remittance cycle</strong> to
               unlock your next borrow.
             </span>
           </div>
         ) : cooldownRemaining > 0 ? (
-          <div className="flex items-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-950/40 px-4 py-3 font-mono text-xs text-cyan-200">
-            <Clock className="h-4 w-4 shrink-0 text-cyan-400" />
+          <div className="flex items-center gap-2 rounded-xl border-2 border-[#1d2a1e] bg-[#eef5e9] px-4 py-3 font-mono text-xs font-bold text-[#166534]">
+            <Clock className="h-4 w-4 shrink-0 text-[#166534]" />
             <span>
               POST-REPAYMENT COOLDOWN: UNLOCKS IN <strong>{cooldownRemaining}S</strong>
             </span>
@@ -539,22 +560,22 @@ export const VaultCard: React.FC<VaultCardProps> = ({
           <button
             type="button"
             onClick={() => setActivePage('pool')}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-cyan-200 transition hover:bg-cyan-500/25"
+            className="rc-sans inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#fff3c4] px-4 py-3 text-xs font-black uppercase tracking-wider text-[#8a5a17] shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5"
           >
-            <Droplets className="h-4 w-4 text-cyan-400" />
-            <span>[ ⊞ LP Pool Empty (0 USDC) · Supply Liquidity First ]</span>
+            <Droplets className="h-4 w-4 text-[#8a5a17]" />
+            <span>LP Pool Empty (0 USDC) · Supply Liquidity First</span>
           </button>
         ) : (
           <button
             type="button"
             onClick={onOpenBorrow}
             disabled={!isEligible}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 px-4 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.25)] transition hover:opacity-95 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:from-slate-800 disabled:via-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:shadow-none"
+            className="rc-sans inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-4 py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#1d2a1e] disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-[#d5d0be] disabled:text-[#6a7268] disabled:shadow-none"
           >
             <Sparkles className="h-4 w-4" />
             <span>
               {isEligible
-                ? `[ ⬡ Draw Instant USDC Credit (Up to ${formatUsdc(effectiveMaxBorrow)} USDC) ]`
+                ? `Draw Instant USDC Credit (Up to ${formatUsdc(effectiveMaxBorrow)} USDC)`
                 : `Complete ${config.minCyclesRequired} Remittance Cycles (${profile.remittanceCycles}/${config.minCyclesRequired})`}
             </span>
           </button>

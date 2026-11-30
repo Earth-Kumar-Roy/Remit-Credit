@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Coins,
   ArrowDownToLine,
@@ -60,6 +60,26 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
     null
   );
 
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const wasVisible = useRef(false);
+  const [dropKey, setDropKey] = useState(0);
+
+  useEffect(() => {
+    const el = headingRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? false;
+        if (visible && !wasVisible.current) setDropKey((k) => k + 1);
+        wasVisible.current = visible;
+      },
+      { threshold: 0.25 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const titleWords = ['Your', 'LP', 'Position', '&', 'Pro-Rata', 'Analytics'];
   const isKycVerified = isConnected && kycStatus === 'VERIFIED';
 
   useEffect(() => {
@@ -220,16 +240,16 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-[#1d2a1e]">
       {/* Uncovered Default Drawdown Notice */}
       {poolStats.uncoveredLpLoss > 0n && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-950/50 p-4 text-xs text-amber-200">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+        <div className="flex items-start gap-3 rounded-2xl border-2 border-[#1d2a1e] bg-[#fff3c4] p-4 text-xs shadow-[4px_4px_0_#1d2a1e]">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#8a5a17]" />
           <div>
-            <div className="font-semibold text-white">
+            <div className="font-black text-[#1d2a1e]">
               Temporary Default Drawdown Active: {formatUsdc(poolStats.uncoveredLpLoss)} USDC
             </div>
-            <p className="mt-1 text-amber-200/90">
+            <p className="mt-1 text-[#344433]">
               A defaulted loan exceeded the First-Loss Backstop Reserve, temporarily reducing LP
               share values by <strong>{formatUsdc(poolStats.uncoveredLpLoss)} USDC</strong>. When
               the suspended borrower settles their rehabilitation payment (+50% penalty), LP
@@ -240,172 +260,178 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
         </div>
       )}
 
-      {/* Global Vault Telemetry Slabs (Distinct Slate/Cyan Macro Overview) */}
+      {/* Global Vault Telemetry Slabs (5 Paper Cards) */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="rounded-2xl border border-slate-800/90 bg-slate-900/80 p-4 shadow-lg">
-          <div className="flex items-center justify-between font-mono text-[10px] text-slate-400">
+        <div className="rounded-2xl border-2 border-[#1d2a1e] bg-[#fffdf4] p-4 shadow-[4px_4px_0_#1d2a1e]">
+          <div className="rc-sans flex items-center justify-between text-[10px] font-black text-[#5a6a5a]">
             <span>[01] TOTAL VAULT TVL</span>
-            <span className="text-cyan-400">100%</span>
+            <span className="text-[#166534]">100%</span>
           </div>
-          <div className="tabular-nums mt-1.5 font-mono text-xl font-bold text-white">
+          <div className="tabular-nums mt-1.5 text-xl font-black text-[#1d2a1e]">
             ${formatUsdc(poolStats.totalLiquidity)}
           </div>
-          <div className="mt-1 font-mono text-[10px] text-slate-500">IDLE + DEPLOYED USDC</div>
+          <div className="rc-sans mt-1 text-[10px] font-bold text-[#5a6a5a]">
+            IDLE + DEPLOYED USDC
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-800/90 bg-slate-900/80 p-4 shadow-lg">
-          <div className="flex items-center justify-between font-mono text-[10px] text-slate-400">
+        <div className="rounded-2xl border-2 border-[#1d2a1e] bg-[#fff3c4] p-4 shadow-[4px_4px_0_#1d2a1e]">
+          <div className="rc-sans flex items-center justify-between text-[10px] font-black text-[#8a5a17]">
             <span>[02] ACTIVE LOANS</span>
-            <span className="text-sky-400">{utilizationPct}%</span>
+            <span>{utilizationPct}%</span>
           </div>
-          <div className="tabular-nums mt-1.5 font-mono text-xl font-bold text-sky-400">
+          <div className="tabular-nums mt-1.5 text-xl font-black text-[#8a5a17]">
             ${formatUsdc(poolStats.totalLent)}
           </div>
-          <div className="mt-1 font-mono text-[10px] text-slate-400">
+          <div className="rc-sans mt-1 text-[10px] font-bold text-[#4a5a4a]">
             UTILIZATION: {utilizationPct}%
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-800/90 bg-slate-900/80 p-4 shadow-lg">
-          <div className="flex items-center justify-between font-mono text-[10px] text-slate-400">
+        <div className="rounded-2xl border-2 border-[#1d2a1e] bg-[#eef5e9] p-4 shadow-[4px_4px_0_#1d2a1e]">
+          <div className="rc-sans flex items-center justify-between text-[10px] font-black text-[#166534]">
             <span>[03] IDLE LIQUIDITY</span>
-            <span className="text-emerald-400">{idleRatioPct}%</span>
+            <span>{idleRatioPct}%</span>
           </div>
-          <div className="tabular-nums mt-1.5 font-mono text-xl font-bold text-emerald-400">
+          <div className="tabular-nums mt-1.5 text-xl font-black text-[#166534]">
             ${formatUsdc(poolStats.availableLiquidity)}
           </div>
-          <div className="mt-1 font-mono text-[10px] text-slate-500">
+          <div className="rc-sans mt-1 text-[10px] font-bold text-[#4a5a4a]">
             AVAILABLE ({idleRatioPct}%)
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-800/90 bg-slate-900/80 p-4 shadow-lg">
-          <div className="flex items-center justify-between font-mono text-[10px] text-slate-400">
+        <div className="rounded-2xl border-2 border-[#1d2a1e] bg-[#fffdf4] p-4 shadow-[4px_4px_0_#1d2a1e]">
+          <div className="rc-sans flex items-center justify-between text-[10px] font-black text-[#5a6a5a]">
             <span>[04] CUMULATIVE YIELD</span>
-            <span className="text-amber-400">{formatBps(config.loanFeeBps)}</span>
+            <span className="text-[#8a5a17]">{formatBps(config.loanFeeBps)}</span>
           </div>
-          <div className="tabular-nums mt-1.5 font-mono text-xl font-bold text-amber-300">
+          <div className="tabular-nums mt-1.5 text-xl font-black text-[#1d2a1e]">
             ${formatUsdc(poolStats.totalYieldEarned)}
           </div>
-          <div className="mt-1 font-mono text-[10px] text-slate-400">REALIZED LP FEES</div>
+          <div className="rc-sans mt-1 text-[10px] font-bold text-[#5a6a5a]">REALIZED LP FEES</div>
         </div>
 
-        <div className="rounded-2xl border border-emerald-500/35 bg-gradient-to-br from-slate-900 to-emerald-950/30 p-4 shadow-lg">
-          <div className="flex items-center justify-between font-mono text-[10px] font-semibold text-emerald-300">
+        <div className="rounded-2xl border-2 border-[#1d2a1e] bg-[#dff2d6] p-4 shadow-[4px_4px_0_#1d2a1e]">
+          <div className="rc-sans flex items-center justify-between text-[10px] font-black text-[#166534]">
             <span className="inline-flex items-center gap-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+              <ShieldCheck className="h-3.5 w-3.5" />
               [05] BACKSTOP SHIELD
             </span>
           </div>
-          <div className="tabular-nums mt-1.5 font-mono text-xl font-bold text-emerald-300">
+          <div className="tabular-nums mt-1.5 text-xl font-black text-[#166534]">
             ${formatUsdc(poolStats.backstopReserve)}
           </div>
-          <div className="mt-1 font-mono text-[10px] text-emerald-400/85">
+          <div className="rc-sans mt-1 text-[10px] font-bold text-[#344433]">
             {formatBps(config.remitFeeBps)} WIRE + {formatBps(config.backstopFeeBps)} FEE
           </div>
         </div>
       </div>
 
-      {/* Distinct Personal LP Position & Pro-Rata Analytics Monolith */}
-      <div className="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-[#080e1a] p-6 shadow-2xl sm:p-8">
-        <div className="pointer-events-none absolute inset-0 opacity-15">
-          <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="lpPosGrid" width="32" height="32" patternUnits="userSpaceOnUse">
-                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" strokeWidth="0.8" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#lpPosGrid)" />
-          </svg>
-        </div>
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent" />
-        <span className="pointer-events-none absolute left-4 top-2.5 select-none font-mono text-[9px] text-amber-400/75">
+      {/* Personal LP Position & Pro-Rata Analytics Sheet */}
+      <div className="rc-paper relative overflow-hidden rounded-[24px] border-2 border-[#1d2a1e] p-6 shadow-[6px_6px_0_#1d2a1e] sm:p-8">
+        <span className="pointer-events-none absolute left-4 top-2.5 select-none font-mono text-[9px] font-bold text-[#5a6a5a]">
           ⌜ PERSONAL_LP_VAULT // PRO_RATA_SHARE: {poolSharePct}% ⌝
         </span>
 
         {/* Position Header */}
-        <div className="relative z-10 mt-2 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/90 pb-5">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-4 border-b-2 border-dashed border-[#1d2a1e]/30 pb-5">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-400/35 bg-amber-400/10">
-              <Coins className="h-6 w-6 text-amber-300" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#1d2a1e] bg-[#fff3c4] shadow-[3px_3px_0_#1d2a1e]">
+              <Coins className="h-6 w-6 text-[#8a5a17]" />
             </div>
             <div>
-              <div className="font-mono text-[10px] uppercase tracking-widest text-amber-400">
+              <div className="rc-sans text-[10px] font-black uppercase tracking-widest text-[#8a5a17]">
                 ◈ INDIVIDUAL LP EQUITY &amp; YIELD TELEMETRY
               </div>
-              <h3 className="mt-0.5 text-lg font-bold text-white">
-                Your LP Position &amp; Pro-Rata Analytics
+              <h3
+                ref={headingRef}
+                key={dropKey}
+                className="mt-0.5 text-xl font-black text-[#1d2a1e]"
+                aria-label="Your LP Position & Pro-Rata Analytics"
+              >
+                {titleWords.map((w, i) => (
+                  <span
+                    key={i}
+                    className="rc-word mr-[0.24em]"
+                    style={{ animationDelay: `${i * 0.14}s` }}
+                  >
+                    {w}
+                  </span>
+                ))}
               </h3>
-              <p className="text-xs text-slate-400">
-                You own <strong className="text-cyan-300">{poolSharePct}%</strong> of total vault
+              <p className="text-xs text-[#344433]">
+                You own <strong className="text-[#166534]">{poolSharePct}%</strong> of total vault
                 shares · Idle cash and active loans scale pro-rata with your pool share
               </p>
             </div>
           </div>
 
           {/* Highlighted Pool Ownership & Immediate Liquidity Badges */}
-          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-800 bg-slate-950/90 px-4 py-3 font-mono">
+          <div className="rc-ledger flex flex-wrap items-center gap-4 rounded-2xl border-2 border-[#1d2a1e] px-4 py-3 font-mono shadow-[3px_3px_0_#1d2a1e]">
             <div>
-              <div className="flex items-center gap-1 text-[10px] uppercase text-slate-400">
-                <PieChart className="h-3 w-3 text-cyan-400" />
+              <div className="rc-sans flex items-center gap-1 text-[10px] font-black uppercase text-[#5a6a5a]">
+                <PieChart className="h-3 w-3 text-[#166534]" />
                 <span>Pool Ownership</span>
               </div>
-              <div className="tabular-nums mt-0.5 text-lg font-extrabold text-cyan-300">
+              <div className="tabular-nums mt-0.5 text-lg font-black text-[#1d2a1e]">
                 {poolSharePct}%
               </div>
             </div>
 
-            <div className="h-8 w-px bg-slate-800" />
+            <div className="h-8 w-px bg-[#1d2a1e]/30" />
 
             <div>
-              <div className="text-[10px] uppercase text-slate-400">
+              <div className="rc-sans text-[10px] font-black uppercase text-[#5a6a5a]">
                 Withdrawable Now ({withdrawablePctOfPos}%)
               </div>
-              <div className="tabular-nums mt-0.5 text-lg font-extrabold text-emerald-400">
+              <div className="tabular-nums mt-0.5 text-lg font-black text-[#166534]">
                 ${formatUsdc(withdrawableNow)} USDC
               </div>
             </div>
           </div>
         </div>
 
-        {/* 4-Metric Individual LP Breakdown with % Ratios */}
-        <div className="relative z-10 mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-4">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase text-slate-400">
+        {/* 4-Metric Individual LP Breakdown */}
+        <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fffdf4] p-4">
+            <div className="rc-sans flex items-center justify-between text-[10px] font-black uppercase text-[#5a6a5a]">
               <span>Net Principal Supplied</span>
-              <span className="rounded bg-slate-900 px-1.5 py-0.5 text-slate-300">100% BASIS</span>
+              <span className="rounded border border-[#1d2a1e]/30 bg-white px-1.5 py-0.5 text-[#1d2a1e]">
+                100% BASIS
+              </span>
             </div>
-            <div className="tabular-nums mt-1.5 font-mono text-lg font-bold text-white">
+            <div className="tabular-nums mt-1.5 text-lg font-black text-[#1d2a1e]">
               ${formatUsdc(netSupplied)} USDC
             </div>
-            <div className="mt-1 font-mono text-[10px] text-slate-500">
+            <div className="rc-sans mt-1 text-[10px] font-bold text-[#5a6a5a]">
               Your net deposited capital
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-4">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase text-slate-400">
+          <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#eef5e9] p-4">
+            <div className="rc-sans flex items-center justify-between text-[10px] font-black uppercase text-[#166534]">
               <span>Total Share Entitlement</span>
-              <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-bold text-cyan-300">
+              <span className="rounded border border-[#166534] bg-white px-1.5 py-0.5 font-black text-[#166534]">
                 {poolSharePct}% POOL
               </span>
             </div>
-            <div className="tabular-nums mt-1.5 font-mono text-lg font-bold text-cyan-300">
+            <div className="tabular-nums mt-1.5 text-lg font-black text-[#166534]">
               ${formatUsdc(shareValue)} USDC
             </div>
-            <div className="mt-1 font-mono text-[10px] text-slate-400">
+            <div className="rc-sans mt-1 text-[10px] font-bold text-[#4a5a4a]">
               Principal + pro-rata yield/loss
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-4">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase text-slate-400">
+          <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#dff2d6] p-4">
+            <div className="rc-sans flex items-center justify-between text-[10px] font-black uppercase text-[#166534]">
               <span>Net Yield / Drawdown</span>
               <span
-                className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-bold ${
+                className={`inline-flex items-center gap-0.5 rounded border px-1.5 py-0.5 font-black ${
                   netPnl >= 0n
-                    ? 'bg-emerald-500/15 text-emerald-300'
-                    : 'bg-rose-500/15 text-rose-300'
+                    ? 'border-[#166534] bg-white text-[#166534]'
+                    : 'border-rose-700 bg-[#ffe4d6] text-rose-800'
                 }`}
               >
                 {netPnl >= 0n ? (
@@ -417,29 +443,29 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
               </span>
             </div>
             <div
-              className={`tabular-nums mt-1.5 font-mono text-lg font-bold ${
-                netPnl >= 0n ? 'text-emerald-400' : 'text-rose-400'
+              className={`tabular-nums mt-1.5 text-lg font-black ${
+                netPnl >= 0n ? 'text-[#166534]' : 'text-rose-800'
               }`}
             >
               {netPnl >= 0n ? `+$${formatUsdc(netPnl)}` : `-$${formatUsdc(-netPnl)}`} USDC
             </div>
-            <div className="mt-1 font-mono text-[10px] text-slate-400">
+            <div className="rc-sans mt-1 text-[10px] font-bold text-[#344433]">
               {netPnl >= 0n ? `Net return (${netRoiPct}%)` : 'Pending default recovery'}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-4">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase text-slate-400">
+          <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fff3c4] p-4">
+            <div className="rc-sans flex items-center justify-between text-[10px] font-black uppercase text-[#8a5a17]">
               <span>Deployed in Loans</span>
-              <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-1.5 py-0.5 font-bold text-amber-300">
+              <span className="inline-flex items-center gap-1 rounded border border-[#8a5a17] bg-white px-1.5 py-0.5 font-black text-[#8a5a17]">
                 <Lock className="h-3 w-3" />
                 {deployedPctOfPos}%
               </span>
             </div>
-            <div className="tabular-nums mt-1.5 font-mono text-lg font-bold text-amber-300">
+            <div className="tabular-nums mt-1.5 text-lg font-black text-[#8a5a17]">
               ${formatUsdc(lockedInLoans)} USDC
             </div>
-            <div className="mt-1 font-mono text-[10px] text-slate-400">
+            <div className="rc-sans mt-1 text-[10px] font-bold text-[#4a5a4a]">
               {deployedPctOfPos}% locked · {withdrawablePctOfPos}% idle
             </div>
           </div>
@@ -447,9 +473,9 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
 
         {/* SEP-12 KYC Required Notice */}
         {isConnected && !isKycVerified && (
-          <div className="relative z-10 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-950/50 p-3.5 text-xs text-amber-200">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#1d2a1e] bg-[#fff3c4] p-3.5 text-xs font-bold text-[#1d2a1e] shadow-[3px_3px_0_#1d2a1e]">
             <div className="flex items-center gap-2">
-              <Lock className="h-4 w-4 shrink-0 text-amber-400" />
+              <Lock className="h-4 w-4 shrink-0 text-[#8a5a17]" />
               <span>
                 {kycStatus === 'BANNED'
                   ? 'Account Suspended (6 Overdue Strikes): LP deposits and withdrawals are disabled.'
@@ -460,7 +486,7 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
               <button
                 type="button"
                 onClick={() => setActivePage('kyc')}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-950 transition hover:bg-amber-300"
+                className="rc-sans inline-flex items-center gap-1.5 rounded-full border-2 border-[#1d2a1e] bg-[#f3c969] px-4 py-1.5 text-[11px] font-black uppercase tracking-wider text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e] transition hover:-translate-y-0.5"
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
                 <span>Verify KYC Now</span>
@@ -471,8 +497,8 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
 
         {/* Ongoing Loan Warning Banner */}
         {isConnected && isKycVerified && hasActiveLoan && (
-          <div className="relative z-10 mt-5 flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-950/50 p-3.5 text-xs text-amber-200">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+          <div className="mt-5 flex items-start gap-2.5 rounded-xl border-2 border-[#1d2a1e] bg-[#fff3c4] p-3.5 text-xs font-bold text-[#8a5a17]">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#8a5a17]" />
             <span>
               <strong>Active Loan Ongoing:</strong> You cannot supply new liquidity to the LP
               Vault while you have an active borrower loan. Settle your active loan in the
@@ -482,8 +508,8 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
         )}
 
         {/* Deposit / Withdraw Controls */}
-        <div className="relative z-10 mt-6 border-t border-slate-800/80 pt-5">
-          <div className="flex gap-2 font-mono">
+        <div className="mt-6 border-t-2 border-dashed border-[#1d2a1e]/30 pt-5">
+          <div className="rc-sans flex gap-2.5">
             <button
               type="button"
               disabled={!isKycVerified || hasActiveLoan}
@@ -491,10 +517,10 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
                 setTab('deposit');
                 setStatusMsg(null);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-45 ${
+              className={`inline-flex items-center gap-1.5 rounded-full border-2 border-[#1d2a1e] px-4 py-2 text-xs font-black uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-45 ${
                 tab === 'deposit'
-                  ? 'bg-gradient-to-r from-amber-400 to-cyan-400 text-slate-950 shadow-md'
-                  : 'border border-slate-800 bg-slate-950 text-slate-400 hover:text-white'
+                  ? 'bg-[#166534] text-white shadow-[2px_2px_0_#1d2a1e]'
+                  : 'bg-[#fffdf4] text-[#1d2a1e] hover:bg-[#eef5e9]'
               }`}
             >
               <ArrowDownToLine className="h-3.5 w-3.5" />
@@ -508,10 +534,10 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
                 setTab('withdraw');
                 setStatusMsg(null);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-45 ${
+              className={`inline-flex items-center gap-1.5 rounded-full border-2 border-[#1d2a1e] px-4 py-2 text-xs font-black uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-45 ${
                 tab === 'withdraw'
-                  ? 'bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-md'
-                  : 'border border-slate-800 bg-slate-950 text-slate-400 hover:text-white'
+                  ? 'bg-[#f3c969] text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e]'
+                  : 'bg-[#fffdf4] text-[#1d2a1e] hover:bg-[#eef5e9]'
               }`}
             >
               <ArrowUpFromLine className="h-3.5 w-3.5" />
@@ -521,8 +547,8 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
 
           <form onSubmit={handleSubmit} className="mt-4 max-w-lg space-y-4">
             <div>
-              <div className="mb-1.5 flex items-center justify-between font-mono text-xs">
-                <span className="text-slate-400">
+              <div className="rc-sans mb-1.5 flex items-center justify-between text-xs font-bold">
+                <span className="text-[#4a5a4a]">
                   {tab === 'deposit'
                     ? 'SUPPLY AMOUNT (MIN 100 USDC)'
                     : `WITHDRAW AMOUNT (${withdrawablePctOfPos}% IDLE CASH)`}
@@ -531,7 +557,7 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
                   type="button"
                   onClick={handleFillMax}
                   disabled={!isKycVerified || (tab === 'deposit' && hasActiveLoan)}
-                  className="tabular-nums font-bold text-cyan-400 hover:text-cyan-300 disabled:opacity-50"
+                  className="tabular-nums font-black text-[#166534] underline disabled:opacity-50"
                 >
                   MAX: {formatUsdc(maxActionStroops)} USDC
                 </button>
@@ -548,17 +574,17 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
                     setStatusMsg(null);
                   }}
                   disabled={!isKycVerified || isSubmitting || (tab === 'deposit' && hasActiveLoan)}
-                  className="tabular-nums w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 pr-16 font-mono text-base font-bold text-white placeholder-slate-600 focus:border-amber-400 focus:outline-none disabled:opacity-50"
+                  className="tabular-nums w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-4 py-3 pr-16 font-mono text-base font-black text-[#1d2a1e] placeholder-[#8a9a8a] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none disabled:opacity-50"
                 />
-                <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center font-mono text-xs font-bold text-cyan-400">
+                <span className="rc-sans pointer-events-none absolute inset-y-0 right-4 flex items-center text-xs font-black text-[#166534]">
                   USDC
                 </span>
               </div>
             </div>
 
             {isDepositBelowMin && (
-              <div className="flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-950/60 p-3 text-xs text-amber-200">
-                <AlertCircle className="h-4 w-4 shrink-0 text-amber-400" />
+              <div className="flex items-center gap-2 rounded-xl border-2 border-[#1d2a1e] bg-[#fff3c4] p-3 text-xs font-bold text-[#8a5a17]">
+                <AlertCircle className="h-4 w-4 shrink-0 text-[#8a5a17]" />
                 <span>
                   Minimum liquidity supply deposit is <strong>100.00 USDC</strong>.
                 </span>
@@ -566,8 +592,8 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
             )}
 
             {isDepositBalanceBelowMin && !isDepositBelowMin && (
-              <div className="flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-950/60 p-3 text-xs text-amber-200">
-                <AlertCircle className="h-4 w-4 shrink-0 text-amber-400" />
+              <div className="flex items-center gap-2 rounded-xl border-2 border-[#1d2a1e] bg-[#fff3c4] p-3 text-xs font-bold text-[#8a5a17]">
+                <AlertCircle className="h-4 w-4 shrink-0 text-[#8a5a17]" />
                 <span>
                   Minimum LP supply is <strong>100.00 USDC</strong> (your current wallet balance is{' '}
                   <strong>{formatUsdc(usdcBalance)} USDC</strong>).
@@ -577,16 +603,16 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
 
             {statusMsg && (
               <div
-                className={`flex items-center gap-2 rounded-xl border p-3 text-xs ${
+                className={`flex items-center gap-2 rounded-xl border-2 border-[#1d2a1e] p-3 text-xs font-bold ${
                   statusMsg.type === 'error'
-                    ? 'border-rose-500/35 bg-rose-950/60 text-rose-200'
-                    : 'border-emerald-500/35 bg-emerald-950/60 text-emerald-200'
+                    ? 'bg-[#ffe4d6] text-[#7f1d1d]'
+                    : 'bg-[#dff2d6] text-[#166534]'
                 }`}
               >
                 {statusMsg.type === 'error' ? (
-                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-700" />
                 ) : (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#166534]" />
                 )}
                 <span>{statusMsg.text}</span>
               </div>
@@ -602,7 +628,7 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
                 isDepositBelowMin ||
                 (tab === 'deposit' && hasActiveLoan)
               }
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 shadow-lg transition hover:opacity-95 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:from-slate-800 disabled:via-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:shadow-none"
+              className="rc-sans inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-6 py-3 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#1d2a1e] disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-[#d5d0be] disabled:text-[#6a7268] disabled:shadow-none"
             >
               {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>
@@ -615,8 +641,8 @@ export const LiquidityPoolCard: React.FC<LiquidityPoolCardProps> = ({
                   : tab === 'deposit'
                   ? hasActiveLoan
                     ? 'Settle Active Loan Before Depositing'
-                    : '[ + Deposit USDC Liquidity ]'
-                  : '[ ↗ Withdraw Pro-Rata USDC ]'}
+                    : 'Deposit USDC Liquidity'
+                  : 'Withdraw Pro-Rata USDC'}
               </span>
             </button>
           </form>

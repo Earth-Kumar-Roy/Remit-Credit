@@ -54,8 +54,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   } = useWallet();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#080e1a]/95 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 xl:flex-nowrap">
+    <header className="sticky top-0 z-40 border-b-2 border-[#1d2a1e] bg-[#f7f1de]/95 text-[#1d2a1e] backdrop-blur-md">
+      <div className="mx-auto flex flex-nowrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
         {/* Brand Logo & Contract Link */}
         <div className="flex shrink-0 items-center gap-2.5">
           <button
@@ -63,19 +63,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setActivePage('landing')}
             className="flex items-center gap-2.5 text-left transition hover:opacity-90"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-cyan-400/35 bg-slate-900/90 p-1 shadow-lg shadow-cyan-500/10">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-[#1d2a1e] bg-black p-1 shadow-[2px_2px_0_#1d2a1e]">
               <img
                 src="/Logo.png"
                 alt="RemitCredit Logo"
-                className="h-full w-full object-contain"
+                className="h-full w-full object-contain brightness-110 contrast-115 saturate-125"
               />
             </div>
             <div className="whitespace-nowrap">
               <div className="flex items-center gap-1.5">
-                <span className="bg-gradient-to-r from-white via-slate-100 to-cyan-200 bg-clip-text text-base font-bold tracking-tight text-transparent">
+                <span className="font-serif text-base font-black tracking-tight text-[#1d2a1e]">
                   RemitCredit
                 </span>
-                <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-amber-300 ring-1 ring-amber-500/30">
+                <span className="rounded-full border border-[#8a5a17] bg-[#fff3c4] px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#8a5a17]">
                   {STELLAR_CONFIG.network}
                 </span>
               </div>
@@ -84,7 +84,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 target="_blank"
                 rel="noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="block font-mono text-[10px] text-slate-400 transition hover:text-cyan-300"
+                className="block font-mono text-[10px] font-bold text-[#4a5a4a] transition hover:text-[#166534]"
               >
                 {shortenAddress(STELLAR_CONFIG.remitContractId, 5, 4)} ↗
               </a>
@@ -92,8 +92,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </div>
 
-        {/* Multi-Page Navigation Pills (Single Line on Desktop) */}
-        <nav className="order-3 flex w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-900/85 p-1 xl:order-2 xl:w-auto xl:shrink-0">
+        {/* Multi-Page Navigation Pills (Forced Single-Line Without Horizontal Scrollbar Overflow) */}
+        <nav className="flex shrink-0 items-center gap-1 rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] p-1 shadow-[3px_3px_0_#1d2a1e]">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activePage === item.id;
@@ -102,18 +102,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => setActivePage(item.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                   isActive
-                    ? 'bg-gradient-to-r from-amber-400/20 to-cyan-500/20 text-amber-300 ring-1 ring-amber-400/45 shadow-sm'
-                    : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
+                    ? 'bg-[#166534] text-white shadow-[1px_1px_0_#1d2a1e]'
+                    : 'text-[#344433] hover:bg-[#eef5e9] hover:text-[#1d2a1e]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span>{item.label}</span>
+                <span className="hidden lg:inline">{item.label}</span>
                 {item.id === 'kyc' && address && kycStatus !== 'VERIFIED' && (
                   <span
-                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                      kycStatus === 'BANNED' ? 'bg-rose-500' : 'bg-amber-400'
+                    className={`h-2 w-2 shrink-0 rounded-full ${
+                      kycStatus === 'BANNED' ? 'bg-rose-600' : 'bg-[#f3c969] ring-1 ring-[#1d2a1e]'
                     }`}
                   />
                 )}
@@ -122,17 +122,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
         </nav>
 
-        {/* Wallet, KYC Badge & Balance Controls (Single Line) */}
-        <div className="order-2 flex shrink-0 items-center gap-2 whitespace-nowrap xl:order-3">
+        {/* Wallet, KYC Badge & Balance Controls */}
+        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
           <button
             type="button"
             onClick={onRefresh}
             disabled={isRefreshing}
             title="Sync on-chain state"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 transition hover:border-slate-700 hover:text-white disabled:opacity-50"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-[#1d2a1e] bg-[#fffdf4] text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e] transition hover:-translate-y-0.5 disabled:opacity-50"
           >
             <RefreshCw
-              className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-cyan-400' : ''}`}
+              className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-[#166534]' : ''}`}
             />
           </button>
 
@@ -143,49 +143,49 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={() => setActivePage('kyc')}
                 title="View SEP-12 KYC verification status"
-                className={`hidden shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold ring-1 transition md:inline-flex ${
+                className={`hidden shrink-0 items-center gap-1 rounded-lg border-2 border-[#1d2a1e] px-2.5 py-1 text-[11px] font-black shadow-[2px_2px_0_#1d2a1e] transition hover:-translate-y-0.5 md:inline-flex ${
                   kycStatus === 'VERIFIED'
-                    ? 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30 hover:bg-emerald-500/20'
+                    ? 'bg-[#dff2d6] text-[#166534]'
                     : kycStatus === 'BANNED'
-                    ? 'bg-rose-500/15 text-rose-300 ring-rose-500/40 hover:bg-rose-500/25'
-                    : 'bg-amber-500/10 text-amber-300 ring-amber-500/30 hover:bg-amber-500/20'
+                    ? 'bg-rose-100 text-rose-800'
+                    : 'bg-[#fff3c4] text-[#8a5a17]'
                 }`}
               >
                 {kycStatus === 'VERIFIED' ? (
                   <>
-                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#166534]" />
                     <span>KYC Verified</span>
                   </>
                 ) : kycStatus === 'BANNED' ? (
                   <>
-                    <Ban className="h-3.5 w-3.5 shrink-0 text-rose-400" />
+                    <Ban className="h-3.5 w-3.5 shrink-0 text-rose-700" />
                     <span>Banned</span>
                   </>
                 ) : (
                   <>
-                    <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                    <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#8a5a17]" />
                     <span>Verify KYC</span>
                   </>
                 )}
               </button>
 
               {/* Compact Single-Line Wallet USDC Balance */}
-              <div className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1.5 font-mono text-[11px] sm:inline-flex">
-                <span className="text-slate-400">BAL:</span>
-                <span className="tabular-nums font-bold text-emerald-400">
+              <div className="hidden shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#1d2a1e] bg-[#fffdf4] px-2.5 py-1 font-mono text-[11px] font-bold shadow-[2px_2px_0_#1d2a1e] sm:inline-flex">
+                <span className="text-[#5a6a5a]">BAL:</span>
+                <span className="tabular-nums font-black text-[#166534]">
                   {formatUsdc(usdcBalance)} USDC
                 </span>
               </div>
 
               {/* Connected Address Chip */}
-              <div className="flex shrink-0 items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-200">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+              <div className="flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#1d2a1e] bg-[#eef5e9] px-2.5 py-1 text-xs font-black text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e]">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[#166534]" />
                 <span className="font-mono text-[11px]">{shortenAddress(address, 4, 4)}</span>
                 <button
                   type="button"
                   onClick={disconnect}
                   title="Disconnect wallet"
-                  className="rounded p-0.5 text-emerald-300/70 transition hover:bg-emerald-500/20 hover:text-white"
+                  className="rounded p-0.5 text-[#344433] transition hover:bg-[#d8ead0] hover:text-[#1d2a1e]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -196,7 +196,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={connect}
               disabled={isConnecting}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:opacity-95 disabled:opacity-60"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-4 py-1.5 text-xs font-black text-white shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#1d2a1e] disabled:opacity-60"
             >
               <Wallet className="h-3.5 w-3.5 shrink-0" />
               <span>{isConnecting ? 'Connecting...' : 'Connect Freighter'}</span>
@@ -207,9 +207,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Network / Wallet Alert Banner */}
       {networkError && (
-        <div className="border-t border-rose-500/30 bg-rose-950/70 px-4 py-2 text-xs text-rose-200">
+        <div className="border-t-2 border-[#1d2a1e] bg-[#ffe4d6] px-4 py-2 text-xs font-bold text-[#7f1d1d]">
           <div className="mx-auto flex max-w-7xl items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+            <AlertTriangle className="h-4 w-4 shrink-0 text-rose-700" />
             <span>{networkError}</span>
           </div>
         </div>
