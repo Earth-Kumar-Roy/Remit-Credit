@@ -7,6 +7,12 @@
       "maxDuration": 60
     }
   },
+  "crons": [
+    {
+      "path": "/api/tick",
+      "schedule": "0 */1 * * *"
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",

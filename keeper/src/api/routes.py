@@ -16,6 +16,10 @@ from src.db import (
 )
 from src.jobs.anchor_router import route_incoming_remittance
 from src.jobs.event_indexer import poll_contract_events
+from src.jobs.risk_model import (
+    compute_borrower_cash_flow_consistency,
+    evaluate_global_risk_telemetry,
+)
 from src.jobs.ttl_keeper import enforce_overdue_defaults, refresh_borrower_ttls
 from src.stellar_client import StellarKeeperClient
 
@@ -323,6 +327,19 @@ def settle_self_funded_remittance(payload: SelfFundedRemittanceRequest):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Stellar settlement failed: {exc}") from exc
+
+
+@router.get("/risk/metrics/{wallet}")
+def get_borrower_risk_metrics(wallet: str):
+    wallet = wallet.strip().upper()
+    if not StrKey.is_valid_ed25519_public_key(wallet):
+        raise HTTPException(status_code=400, detail="Invalid Stellar public key.")
+    return compute_borrower_cash_flow_consistency(wallet)
+
+
+@router.get("/risk/protocol")
+def get_protocol_risk_telemetry():
+    return evaluate_global_risk_telemetry()
 
 
 @router.get("/history/{wallet}")

@@ -120,10 +120,9 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
     return () => obs.disconnect();
   }, []);
 
-  const quoteWords = ['Move', 'Money', 'Across', 'Borders.', 'Make', 'Every', 'Transfer', 'Count.'];
+  const quoteWords = ['Verify', 'Cross-Border', 'Cash', 'Flows.', 'Underwrite', 'Real', 'Credit.'];
   const [currentPage, setCurrentPage] = useState<number>(1);
 
-  // When no wallet is connected, show no remittance history
   const walletRemittanceEvents = useMemo(() => {
     if (!address) return [];
     const normalizedWallet = address.trim().toUpperCase();
@@ -137,7 +136,6 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
     });
   }, [address, events]);
 
-  // Search filter across wallet address, counterparty, tx hash, timestamp, or amount
   const filteredRemittances = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return walletRemittanceEvents;
@@ -151,7 +149,6 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
     );
   }, [walletRemittanceEvents, searchQuery]);
 
-  // Reset to page 1 when wallet or search query changes
   useEffect(() => {
     setCurrentPage(1);
   }, [address, searchQuery]);
@@ -203,23 +200,26 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
               />
             </div>
             <div>
-              <p className="rc-sans text-base font-black tracking-tight">Send Remittance</p>
-              <p className="rc-hand text-xs text-[#4a5a4a]">SEP-31 · one atomic transaction</p>
+              <p className="rc-sans text-base font-black tracking-tight">
+                Cross-Border Settlement Desk
+              </p>
+              <p className="rc-hand text-xs text-[#4a5a4a]">
+                SEP-31 cash-flow rail · one atomic ledger close
+              </p>
             </div>
           </div>
           <p className="rc-sans text-[11px] font-bold uppercase tracking-widest">
-            Min transfer · 100 USDC &nbsp;•&nbsp;{' '}
+            Network · Global (SEP-31) &nbsp;•&nbsp;{' '}
             <span className="text-[#166534]">~5s finality</span>
           </p>
         </div>
 
         <div className="grid gap-6 px-5 py-7 sm:px-8 lg:grid-cols-[1.2fr_.8fr]">
           <div className="rc-ledger relative px-3 py-4 sm:px-5">
-            {/* THE quotation — drops word-by-word, only on first load / scroll-back */}
             <h1
               key={dropKey}
               className="text-[36px] font-black leading-[1.02] tracking-tight sm:text-5xl"
-              aria-label="Move Money Across Borders. Make Every Transfer Count."
+              aria-label="Verify Cross-Border Cash Flows. Underwrite Real Credit."
             >
               {quoteWords.map((w, i) => (
                 <span
@@ -254,9 +254,9 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
               ↺ drop it again
             </button>
             <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-[#344433]">
-              Send USDC straight to family or a beneficiary on Stellar. Every wire builds their
-              cash-flow credit history, tops up the First-Loss Backstop Reserve, and settles an
-              active loan in the same transaction.
+              Dispatch verified USDC remittances globally via SEP-31 rails. Each settlement builds
+              auditable rolling 8-inflow cash-flow history, capitalizes the First-Loss Backstop
+              Reserve, and executes automated waterfall repayment in a single transaction[cite: 29].
             </p>
           </div>
 
@@ -264,9 +264,9 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
           <div className="rounded-xl border-2 border-dashed border-[#166534] bg-[#fffdf4] p-4">
             <div className="flex items-center justify-between">
               <p className="rc-sans text-[11px] font-black uppercase tracking-widest">
-                What happens to one wire
+                Atomic Waterfall Routing
               </p>
-              <span className="rc-stamp px-2 py-0.5 text-[10px] font-black">ATOMIC ✓</span>
+              <span className="rc-stamp px-2 py-0.5 text-[10px] font-black">SEP-31 ✓</span>
             </div>
 
             <div
@@ -291,20 +291,20 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
               <div className="rounded-b-lg border-2 border-[#1d2a1e] bg-[#d9b06a] px-3 py-4 text-center text-xs font-black text-[#1d2a1e] shadow-[4px_4px_0_#1d2a1e]">
                 {!crateOpen ? (
                   <div className="py-2">
-                    100+ USDC inside
+                    100+ USDC Verified Wire
                     <br />
-                    <span className="rc-hand font-normal">click crate to unpack split</span>
+                    <span className="rc-hand font-normal">click crate to inspect waterfall split</span>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
                     <div className="rounded border border-[#1d2a1e]/40 bg-[#dff2d6] p-2">
-                      <span className="block text-[10px] text-[#166534]">→ FAMILY</span>
+                      <span className="block text-[10px] text-[#166534]">→ BENEFICIARY</span>
                       <span className="text-sm font-black text-[#166534]">
                         {formatBps(10000 - config.waterfallSplitBps)}
                       </span>
                     </div>
                     <div className="rounded border border-[#1d2a1e]/40 bg-[#fff3c4] p-2">
-                      <span className="block text-[10px] text-[#8a5a17]">→ LOAN</span>
+                      <span className="block text-[10px] text-[#8a5a17]">→ DEBT WATERFALL</span>
                       <span className="text-sm font-black text-[#8a5a17]">
                         {formatBps(config.waterfallSplitBps)}
                       </span>
@@ -327,7 +327,7 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
                     keeperOnline ? 'bg-[#166534]' : 'bg-[#8a5a17]'
                   }`}
                 />
-                {keeperOnline ? 'Anchor relay: online' : 'Anchor relay: standby'}
+                {keeperOnline ? 'Relay network: online' : 'Relay network: standby'}
               </span>
               <a
                 href={getExplorerContractUrl()}
@@ -344,7 +344,7 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
         </div>
       </section>
 
-      {/* Main Quotation & Atomic Wire Transfer Box (SEP-12 KYC Gated) */}
+      {/* Main Settlement Console */}
       <AnchorSimulator
         keeperOnline={keeperOnline}
         kycStatus={kycStatus}
@@ -355,17 +355,17 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
         onSettled={onRefreshAll}
       />
 
-      {/* Settlement Guarantees Strip */}
+      {/* Infrastructure Guarantees Strip */}
       <div className="rc-paper grid grid-cols-1 gap-5 rounded-[24px] border-2 border-[#1d2a1e] p-5 shadow-[6px_6px_0_#1d2a1e] sm:p-6 md:grid-cols-3">
         <div className="rc-tape -rotate-1 rounded-sm border border-[#1d2a1e]/20 bg-[#dff2d6] p-5">
           <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-[#166534]">
             <ShieldCheck className="h-4 w-4" />
-            <span>Exact Beneficiary Delivery</span>
+            <span>Exact Beneficiary Settlement</span>
           </div>
           <p className="mt-1.5 text-[13px] leading-relaxed text-[#344433]">
             Gross wire amount is pre-computed automatically so the {formatBps(config.remitFeeBps)}{' '}
             Backstop fee (capped at ${formatUsdc(config.remitFeeCap, 0)} USDC) never reduces your
-            recipient&apos;s intended payout.
+            recipient&apos;s intended payout[cite: 29].
           </p>
         </div>
 
@@ -375,19 +375,19 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
             <span>Single-Tx Waterfall Split</span>
           </div>
           <p className="mt-1.5 text-[13px] leading-relaxed text-[#344433]">
-            If the recipient holds an active loan, {formatBps(config.waterfallSplitBps)} of the
-            loan obligation is settled on-time (or 100% if overdue) inside the same ledger close.
+            If the recipient holds an active credit draw, {formatBps(config.waterfallSplitBps)} of the
+            obligation is settled on-time (or 100% if overdue) inside the same ledger close[cite: 29].
           </p>
         </div>
 
         <div className="rc-tape -rotate-1 rounded-sm border border-[#1d2a1e]/20 bg-[#ffe4d6] p-5">
           <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-[#8a5a17]">
             <Layers className="h-4 w-4" />
-            <span>Rolling 8-Inflow Credit Boost</span>
+            <span>Rolling 8-Inflow Underwriting</span>
           </div>
           <p className="mt-1.5 text-[13px] leading-relaxed text-[#344433]">
-            Every verified transfer updates the recipient&apos;s rolling 8-remittance average and
-            cycle streak toward unlocking 50% LTV zero-collateral microcredit.
+            Every verified transfer updates the recipient&apos;s rolling 8-inflow average
+            and cash-flow consistency score toward 50% LTV credit capacity[cite: 29].
           </p>
         </div>
       </div>
@@ -396,22 +396,21 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
       {address && (
         <div className="rc-paper relative overflow-hidden rounded-[24px] border-2 border-[#1d2a1e] p-5 shadow-[6px_6px_0_#1d2a1e] sm:p-6">
           <span className="pointer-events-none absolute left-4 top-2.5 select-none font-mono text-[9px] font-bold text-[#5a6a5a]">
-            ⌜ REMITTANCE_LEDGER // WALLET: {shortenAddress(address, 5, 4)} ⌝
+            ⌜ SETTLEMENT_LEDGER // WALLET: {shortenAddress(address, 5, 4)} ⌝
           </span>
 
-          {/* Header & Search Input */}
           <div className="mt-2 flex flex-col justify-between gap-4 border-b-2 border-dashed border-[#1d2a1e]/30 pb-4 sm:flex-row sm:items-center">
             <div>
               <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#166534]">
-                ◈ VERIFIED REMITTANCE STREAM
+                ◈ VERIFIED CASH-FLOW STREAM
               </div>
               <DroppingHeading
                 lines={['Remittance History']}
                 className="mt-0.5 text-xl font-black text-[#1d2a1e]"
               />
               <p className="text-xs text-[#344433]">
-                Showing {paginatedRemittances.length} of {filteredRemittances.length} remittance
-                transfers for {shortenAddress(address, 6, 5)}
+                Showing {paginatedRemittances.length} of {filteredRemittances.length} verified
+                transfers for {shortenAddress(address, 6, 5)}[cite: 29]
               </p>
             </div>
 
@@ -437,14 +436,13 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
             </div>
           </div>
 
-          {/* Remittance Rows */}
           {paginatedRemittances.length === 0 ? (
             <div className="py-10 text-center font-mono text-xs font-bold text-[#5a6a5a]">
               {isEventsLoading
-                ? 'SYNCING REMITTANCE LEDGER RECORDS...'
+                ? 'SYNCING SETTLEMENT LEDGER RECORDS...'
                 : searchQuery
                 ? 'NO REMITTANCE RECORDS MATCH YOUR SEARCH.'
-                : 'NO REMITTANCE TRANSFERS RECORDED FOR THIS WALLET YET.'}
+                : 'NO VERIFIED TRANSFERS RECORDED FOR THIS WALLET YET.'}
             </div>
           ) : (
             <div className="mt-4 space-y-2.5">
@@ -505,20 +503,20 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
                         <div className="mt-1 text-xs text-[#344433]">
                           {isOutgoing ? (
                             <>
-                              Sent{' '}
+                              Dispatched{' '}
                               <strong className="tabular-nums text-[#8a5a17]">{gross} USDC</strong>{' '}
                               total debited (Recipient delivered:{' '}
-                              <strong className="tabular-nums text-[#1d2a1e]">{net} USDC</strong>)
+                              <strong className="tabular-nums text-[#1d2a1e]">{net} USDC</strong>)[cite: 29]
                             </>
                           ) : (
                             <>
-                              Verified remittance of{' '}
+                              Verified inflow of{' '}
                               <strong className="tabular-nums text-[#166534]">
                                 {gross} USDC
                               </strong>{' '}
-                              credited (Net delivered:{' '}
+                              settled (Net delivered:{' '}
                               <strong className="tabular-nums text-[#1d2a1e]">{net} USDC</strong> · Tier{' '}
-                              {ev.credit_tier})
+                              {ev.credit_tier})[cite: 29]
                             </>
                           )}
                         </div>
@@ -542,12 +540,11 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
             </div>
           )}
 
-          {/* Pagination Controls (Max 10 per page) */}
           {filteredRemittances.length > ITEMS_PER_PAGE && (
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-[#1d2a1e]/30 pt-4 font-mono text-xs text-[#1d2a1e]">
               <span className="text-[#4a5a4a]">
                 Page <strong className="text-[#1d2a1e]">{safePage}</strong> of{' '}
-                <strong className="text-[#1d2a1e]">{totalPages}</strong>
+                <strong className="text-[#1d2a1e]">{totalPages}</strong>[cite: 29]
               </span>
 
               <div className="flex items-center gap-2">

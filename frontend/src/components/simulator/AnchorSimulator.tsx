@@ -39,11 +39,6 @@ interface AnchorSimulatorProps {
 const DEFAULT_FEE_CAP_STROOPS = 150_000_000n; // 15.00 USDC max fee cap in v3 contract
 const MIN_REMITTANCE_USDC = 100;
 
-/**
- * Computes the exact gross stroops to pass into `send_remittance` so that after the contract
- * deducts `min(floor(gross * feeBps / 10_000), feeCap)`, the recipient receives the full
- * `targetNetStroops` entered by the sender.
- */
 function calculateGrossForExactNet(
   targetNetStroops: bigint,
   feeBps: bigint = 200n,
@@ -58,7 +53,6 @@ function calculateGrossForExactNet(
     return { grossStroops: 0n, feeStroops: 0n, actualNetStroops: 0n, isFeeCapped: false };
   }
 
-  // Case A: Fee hits the max fee cap (e.g., 15.00 USDC)
   const cappedGross = targetNetStroops + feeCapStroops;
   if ((cappedGross * feeBps) / 10_000n >= feeCapStroops) {
     return {
@@ -69,7 +63,6 @@ function calculateGrossForExactNet(
     };
   }
 
-  // Case B: Uncapped proportional fee (gross = ceil(targetNet * 10_000 / (10_000 - feeBps)))
   const netRatio = 10_000n - feeBps;
   let gross = (targetNetStroops * 10_000n + (netRatio - 1n)) / netRatio;
   let fee = (gross * feeBps) / 10_000n;
@@ -127,7 +120,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
     return () => obs.disconnect();
   }, []);
 
-  const titleWords = ['SEP-31', 'Cross-Border', 'Remittance', 'Corridor'];
+  const titleWords = ['SEP-31', 'Cross-Border', 'Settlement', 'Console'];
   const isKycVerified = Boolean(address) && kycStatus === 'VERIFIED';
 
   useEffect(() => {
@@ -170,7 +163,6 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
     }
   }
 
-  // Only check wallet balance when a wallet is actually connected
   const insufficientBalance =
     Boolean(address) &&
     typeof usdcBalance === 'bigint' &&
@@ -186,7 +178,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
     setReceipt(null);
 
     if (!address) {
-      setErrorMsg('Connect your Freighter wallet to send a cross-border remittance.');
+      setErrorMsg('Connect your Freighter wallet to dispatch a verified remittance.');
       return;
     }
 
@@ -194,7 +186,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
       setErrorMsg(
         kycStatus === 'BANNED'
           ? 'Your wallet is suspended due to hitting 6 overdue strikes.'
-          : 'Complete SEP-12 KYC verification before sending cross-border remittances.'
+          : 'Complete SEP-12 KYC verification before dispatching cross-border settlements.'
       );
       return;
     }
@@ -210,13 +202,13 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
     }
 
     if (!Number.isFinite(parsedNetAmount) || parsedNetAmount < MIN_REMITTANCE_USDC) {
-      setErrorMsg(`Minimum remittance amount is ${MIN_REMITTANCE_USDC.toFixed(2)} USDC.`);
+      setErrorMsg(`Minimum settlement amount is ${MIN_REMITTANCE_USDC.toFixed(2)} USDC.`);
       return;
     }
 
     if (insufficientBalance) {
       setErrorMsg(
-        `Insufficient wallet balance: quote requires ${formatUsdc(quoteGrossStroops)} USDC (you have ${formatUsdc(usdcBalance!)} USDC).`
+        `Insufficient wallet balance: settlement requires ${formatUsdc(quoteGrossStroops)} USDC (you have ${formatUsdc(usdcBalance!)} USDC).`
       );
       return;
     }
@@ -230,7 +222,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
         remitFeeCap > 0n ? remitFeeCap : DEFAULT_FEE_CAP_STROOPS
       );
 
-      setStepLabel('Sign atomic remittance in Freighter...');
+      setStepLabel('Sign cross-border settlement in Freighter...');
       const horizon = new Horizon.Server(STELLAR_CONFIG.horizonUrl);
       const sorobanServer = new rpc.Server(STELLAR_CONFIG.rpcUrl);
       const sourceAccount = await horizon.loadAccount(address);
@@ -264,7 +256,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
       const sendResult = await sorobanServer.sendTransaction(signedTx);
 
       if (sendResult.status === 'ERROR') {
-        throw new Error('Failed broadcasting remittance transaction to Stellar.');
+        throw new Error('Failed broadcasting settlement transaction to Stellar.');
       }
 
       const txHash = sendResult.hash;
@@ -278,7 +270,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
           break;
         }
         if (txCheck.status === rpc.Api.GetTransactionStatus.FAILED) {
-          throw new Error('Remittance transaction failed on-chain.');
+          throw new Error('Settlement transaction failed on-chain.');
         }
         await new Promise((r) => setTimeout(r, 1500));
       }
@@ -305,7 +297,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
       await onSettled();
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Failed to complete cross-border remittance.'
+        err instanceof Error ? err.message : 'Failed to complete cross-border settlement.'
       );
     } finally {
       setIsSending(false);
@@ -317,7 +309,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
     <div className="rc-paper relative overflow-hidden rounded-[24px] border-2 border-[#1d2a1e] p-6 text-[#1d2a1e] shadow-[6px_6px_0_#1d2a1e] sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#1d2a1e]/30 pb-3">
         <span className="rc-sans text-[10px] font-black uppercase tracking-widest text-[#166534]">
-          ⌜ SEP-31_WIRE_ROUTER // EXACT_DELIVERY · MIN $100 · KYC_REQUIRED ⌝
+          ⌜ SEP-31_WIRE_ROUTER // EXACT_DELIVERY · MIN $100 · SEP-12_GATED ⌝
         </span>
         <span className="rc-stamp px-2.5 py-0.5 font-mono text-[10px] font-black">
           DISPATCH DESK
@@ -330,13 +322,13 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
           <div>
             <div className="rc-sans flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#166534]">
               <Globe2 className="h-3.5 w-3.5" />
-              <span>ATOMIC CROSS-BORDER SETTLEMENT</span>
+              <span>VERIFIED CROSS-BORDER CASH-FLOW RAIL</span>
             </div>
             <h2
               ref={headingRef}
               key={headingDropKey}
               className="mt-1 text-2xl font-black tracking-tight text-[#1d2a1e] sm:text-3xl"
-              aria-label="SEP-31 Cross-Border Remittance Corridor"
+              aria-label="SEP-31 Cross-Border Settlement Console"
             >
               {titleWords.map((w, i) => (
                 <span
@@ -349,10 +341,11 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
               ))}
             </h2>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#344433] sm:text-sm">
-              Minimum transfer: <strong className="text-[#8a5a17]">100.00 USDC</strong>. Recipient
+              Minimum transfer: <strong className="text-[#8a5a17]">100.00 USDC</strong>. Beneficiary
               receives 100% of your entered payout (or {waterfallRepayPct}%/{waterfallDirectPct}%
-              waterfall split if a loan is active), while the {formatBps(remitFeeBps)} fee (capped
-              at ${formatUsdc(remitFeeCap, 0)} USDC) funds the First-Loss Backstop Reserve.
+              waterfall split if a credit line is active), while the {formatBps(remitFeeBps)}{' '}
+              infrastructure fee (capped at ${formatUsdc(remitFeeCap, 0)} USDC) capitalizes the
+              First-Loss Backstop Reserve.
             </p>
           </div>
 
@@ -378,11 +371,11 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
           </div>
         </div>
 
-        {/* Form Controls (Recipient Address + Net Payout + Send Button) */}
+        {/* Form Controls */}
         <form onSubmit={handleAtomicRemittance} className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <label className="rc-sans mb-1.5 block text-[11px] font-black uppercase tracking-wider text-[#1d2a1e]">
-              01 // Recipient Beneficiary Address (G...)
+              01 // Verified Beneficiary Address (G...)
             </label>
             <input
               type="text"
@@ -399,7 +392,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
 
           <div className="lg:col-span-3">
             <label className="rc-sans mb-1.5 block text-[11px] font-black uppercase tracking-wider text-[#1d2a1e]">
-              02 // Net Payout (Min 100 USDC)
+              02 // Net Settlement (Min 100 USDC)
             </label>
             <input
               type="number"
@@ -432,7 +425,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
               {isSending ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>{stepLabel || 'Sending...'}</span>
+                  <span>{stepLabel || 'Settling...'}</span>
                 </>
               ) : !isKycVerified && address ? (
                 <>
@@ -442,7 +435,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
               ) : (
                 <>
                   <Send className="h-4 w-4" />
-                  <span>Send Wire</span>
+                  <span>Settle Wire</span>
                 </>
               )}
             </button>
@@ -455,7 +448,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#1d2a1e]/30 pb-2.5">
               <span className="rc-sans inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#8a5a17]">
                 <Receipt className="h-3.5 w-3.5 text-[#8a5a17]" />
-                LIVE SEP-31 SETTLEMENT QUOTATION
+                LIVE SEP-31 SETTLEMENT SLIP
               </span>
               <span className="rc-sans text-[11px] font-bold text-[#4a5a4a]">
                 {quoteCapped
@@ -467,7 +460,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
             <div className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
               <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#dff2d6] p-3">
                 <div className="rc-sans text-[10px] font-black uppercase text-[#166534]">
-                  1. Recipient Net Delivery
+                  1. Beneficiary Net Delivery
                 </div>
                 <div className="tabular-nums mt-1 text-lg font-black text-[#166534]">
                   {formatUsdc(quoteNetStroops)} USDC
@@ -505,15 +498,14 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
               </div>
             </div>
 
-            {/* Recipient Routing Scenario Preview */}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-[#1d2a1e]/40 bg-white px-3.5 py-2 text-xs text-[#1d2a1e]">
               <span className="rc-sans inline-flex items-center gap-1.5 font-black text-[#166534]">
                 <SplitSquareVertical className="h-3.5 w-3.5" />
-                IF RECIPIENT HAS ACTIVE LOAN:
+                IF RECIPIENT HAS ACTIVE CREDIT LINE:
               </span>
               <span className="rc-sans flex flex-wrap items-center gap-2 font-semibold">
                 <span>
-                  On-Time: <strong className="text-[#8a5a17]">{waterfallRepayPct}%</strong> loan /{' '}
+                  On-Time: <strong className="text-[#8a5a17]">{waterfallRepayPct}%</strong> repayment /{' '}
                   <strong className="text-[#166534]">{waterfallDirectPct}%</strong> direct
                 </span>
                 <ArrowRight className="h-3 w-3 text-[#5a6a5a]" />
@@ -530,8 +522,8 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
             <div className="flex items-center gap-2">
               <Wallet className="h-4 w-4 shrink-0 text-[#166534]" />
               <span>
-                Connect your Freighter wallet and complete SEP-12 KYC verification to dispatch
-                cross-border remittances.
+                Connect your Freighter wallet and complete SEP-12 KYC verification to settle
+                cross-border cash flows.
               </span>
             </div>
             <button
@@ -553,7 +545,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
               <span>
                 {kycStatus === 'BANNED'
                   ? 'Account Suspended (6 Overdue Strikes): Remittance transfers are disabled until rehabilitated.'
-                  : 'SEP-12 KYC Required: Complete identity attestation before sending cross-border remittances.'}
+                  : 'SEP-12 KYC Required: Complete identity attestation before dispatching cross-border settlements.'}
               </span>
             </div>
             {kycStatus !== 'BANNED' && (
@@ -573,7 +565,7 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
           <div className="flex items-center gap-2 rounded-xl border-2 border-[#1d2a1e] bg-[#fff3c4] px-3.5 py-2.5 text-xs font-bold text-[#8a5a17]">
             <AlertCircle className="h-4 w-4 shrink-0 text-[#8a5a17]" />
             <span>
-              Minimum cross-border remittance amount is <strong>100.00 USDC</strong>.
+              Minimum settlement amount is <strong>100.00 USDC</strong>.
             </span>
           </div>
         )}
@@ -611,8 +603,8 @@ export const AnchorSimulator: React.FC<AnchorSimulatorProps> = ({
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#166534]" />
               <span>
-                Delivered full <strong>{receipt.netDeliveredUsdc.toFixed(2)} USDC</strong> to
-                recipient ({receipt.totalDebitedUsdc.toFixed(2)} USDC total debited incl.{' '}
+                Settled full <strong>{receipt.netDeliveredUsdc.toFixed(2)} USDC</strong> to
+                beneficiary ({receipt.totalDebitedUsdc.toFixed(2)} USDC debited incl.{' '}
                 {receipt.feeUsdc.toFixed(2)} USDC Backstop fee).
               </span>
             </div>

@@ -1,5 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CheckCircle2, RotateCw, Terminal, Wallet } from 'lucide-react';
+import {
+  Activity,
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  Cpu,
+  Fingerprint,
+  Landmark,
+  RotateCw,
+  ShieldCheck,
+  Sliders,
+  SplitSquareVertical,
+  Terminal,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react';
 import { getExplorerContractUrl, STELLAR_CONFIG } from '@/config/stellar';
 import { useWallet } from '@/context/WalletContext';
 import { PoolStatsData, ProtocolConfigData } from '@/hooks/useBorrowerProfile';
@@ -84,7 +99,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
   const heroRef = useRef<HTMLElement | null>(null);
   const wasHeroVisible = useRef(false);
 
-  // Ledger page flip state (false = Page 1 Pool Ledger, true = Page 2 Contract Rules Sheet)
+  // Ledger page flip state (false = Page 1 Pool Ledger, true = Page 2 Infrastructure & Risk Sheet)
   const [pageTurned, setPageTurned] = useState(false);
 
   // Interactive crate state (false = Closed Crate, true = Opened Crate)
@@ -106,7 +121,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
     return () => obs.disconnect();
   }, []);
 
-  const quoteWords = ['Your', 'Remittance.', 'Your', 'Credit.', 'Your', 'Financial', 'Freedom.'];
+  const quoteWords = ['Verified', 'Cash', 'Flows.', 'Auditable', 'Credit.', 'Financial', 'Inclusion.'];
 
   const waterfallRepayRatio = Number(config.waterfallSplitBps || 4000) / 10_000;
   const waterfallDirectRatio = Math.max(0, 1 - waterfallRepayRatio);
@@ -150,7 +165,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
       : STELLAR_CONFIG.remitContractId;
 
   return (
-    <div className="rc-human space-y-16 pb-14 text-[#1d2a1e]">
+    <div className="rc-human space-y-14 pb-14 text-[#1d2a1e]">
       <style>{`
         .rc-human{font-family: Georgia,'Times New Roman',serif}
         .rc-sans{font-family: ui-sans-serif,system-ui,sans-serif}
@@ -171,7 +186,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
         /* Interactive 3D Book Page Flip */
         .rc-book-stage{perspective:1600px}
         .rc-sheet{transition:transform .65s cubic-bezier(.22,.85,.32,1), opacity .35s ease;transform-origin:left center}
-        .rc-sheet-flipping{transform:rotateY(-14deg) scale(0.985)}
 
         /* Interactive Crate Open / Close Transitions */
         .rc-crate-lid{
@@ -185,14 +199,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
         }
       `}</style>
 
-      {/* HERO — AN OPEN BOOK */}
+      {/* SECTION 00: ARCHITECTURAL HERO MONOLITH */}
       <section
         ref={heroRef}
         className="rc-paper relative overflow-hidden rounded-[28px] border-2 border-[#1d2a1e] shadow-[8px_8px_0_#1d2a1e]"
       >
+        {/* Top Institutional Telemetry Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-dashed border-[#1d2a1e]/30 px-5 py-4 sm:px-8">
           <div className="flex items-center gap-4">
-            {/* Larger Pure-Black Logo Emblem */}
             <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-[#1d2a1e] bg-black p-2 shadow-[4px_4px_0_#1d2a1e] sm:h-24 sm:w-24">
               <img
                 src="/Logo.png"
@@ -201,64 +215,73 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
               />
             </div>
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#166534]/40 bg-[#d8ead0] px-2.5 py-0.5">
-                <span className="h-2 w-2 rounded-full bg-[#166534]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#166534]/50 bg-[#d8ead0] px-3 py-0.5">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#166534]" />
                 <span className="rc-sans text-[10px] font-black uppercase tracking-wider text-[#166534]">
-                  SOROBAN V3 · SEP-12 &amp; SEP-31
+                  SOROBAN V3 · SEP-12 &amp; SEP-31 NATIVE INFRASTRUCTURE
                 </span>
               </div>
-              <p className="rc-sans mt-1 text-xl font-black tracking-tight sm:text-2xl">
+              <p className="rc-sans mt-1 text-2xl font-black tracking-tight sm:text-3xl">
                 RemitCredit
               </p>
-              <p className="rc-hand text-xs text-[#4a5a4a] sm:text-sm">
-                zero-collateral cross-border remittance credit
+              <p className="rc-sans text-xs font-bold uppercase tracking-wider text-[#4a5a4a]">
+                Cross-Border Cash-Flow Underwriting &amp; Credit Rail
               </p>
             </div>
           </div>
-          <p className="rc-sans text-[11px] font-bold uppercase tracking-widest">
-            Network · {STELLAR_CONFIG.network} &nbsp;•&nbsp;{' '}
-            <span className="text-[#166534]">0% crypto collateral</span>
-          </p>
+          <div className="rc-sans flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-widest">
+            <span className="rounded-lg border border-[#1d2a1e]/30 bg-white px-2.5 py-1">
+              NETWORK // {STELLAR_CONFIG.network}
+            </span>
+            <span className="rounded-lg border border-[#166534] bg-[#dff2d6] px-2.5 py-1 text-[#166534]">
+              COLLATERAL: 0.00% CRYPTO
+            </span>
+          </div>
         </div>
 
-        {/* Dropping green credit */}
+        {/* Dropping Underwritten Credit Ticket */}
         <div
           className="pointer-events-none absolute right-6 top-28 z-10 hidden h-40 w-28 overflow-hidden sm:block"
           aria-hidden
         >
           <div
             key={dropKey}
-            className="rc-drop absolute left-2 top-0 w-24 rounded-sm border border-[#166534] bg-[#d8ead0] px-2 py-2 text-center shadow"
+            className="rc-drop absolute left-2 top-0 w-24 rounded-sm border-2 border-[#166534] bg-[#d8ead0] px-2 py-2 text-center shadow-[3px_3px_0_#1d2a1e]"
           >
-            <p className="rc-sans text-[10px] font-black text-[#166534]">CREDIT</p>
+            <p className="rc-sans text-[9px] font-black uppercase text-[#166534]">CREDIT LINE</p>
             <p className="rc-sans text-sm font-black">$ {simCreditLimit.toFixed(0)}</p>
-            <p className="text-[9px]">USDC · unlocked</p>
+            <p className="rc-sans text-[9px] font-bold">USDC · 50% LTV</p>
           </div>
-          <p className="absolute bottom-1 w-full text-center text-[10px]">↓ it lands here ↓</p>
+          <p className="rc-sans absolute bottom-1 w-full text-center text-[9px] font-black uppercase text-[#5a6a5a]">
+            ↓ SETTLED ↓
+          </p>
         </div>
 
-        <div className="grid lg:grid-cols-[1.15fr_.85fr]">
-          {/* LEFT PAGE — the story */}
+        <div className="grid lg:grid-cols-[1.18fr_.82fr]">
+          {/* LEFT COLUMN — Bold Product Thesis */}
           <div className="rc-ledger relative px-5 py-8 sm:px-9 sm:py-10">
-            <p className="rc-hand text-lg text-[#8a5a17]">dear family,</p>
+            <div className="rc-sans inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#8a5a17]">
+              <span>◈ FINANCIAL INFRASTRUCTURE LAYER</span>
+              <span>//</span>
+              <span>BEHAVIORAL UNDERWRITING</span>
+            </div>
 
-            {/* THE quotation — drops word-by-word on load / scroll-back */}
             <h1
               key={dropKey}
-              className="mt-2 text-[42px] font-black leading-[1.02] tracking-tight sm:text-6xl"
-              aria-label="Your Remittance. Your Credit. Your Financial Freedom."
+              className="mt-3 text-[40px] font-black leading-[1.03] tracking-tight sm:text-6xl"
+              aria-label="Verified Cash Flows. Auditable Credit. Financial Inclusion."
             >
               {quoteWords.map((w, i) => (
                 <span
                   key={i}
                   className="rc-word mr-[0.22em] text-[#166534]"
-                  style={{ animationDelay: `${i * 0.22}s` }}
+                  style={{ animationDelay: `${i * 0.18}s` }}
                 >
                   {w}
                 </span>
               ))}
               <svg
-                className="mt-1 block h-3 w-56 max-w-full"
+                className="mt-1.5 block h-3 w-64 max-w-full"
                 viewBox="0 0 220 10"
                 preserveAspectRatio="none"
                 aria-hidden
@@ -268,78 +291,102 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
                   d="M3 7 Q60 2 110 6 T217 4"
                   fill="none"
                   stroke="#166534"
-                  strokeWidth="3"
+                  strokeWidth="3.5"
                   strokeLinecap="round"
                 />
               </svg>
             </h1>
 
-            <p className="rc-sans mt-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#5a6a5a]">
-              Bridging global remittances with financial opportunity
-            </p>
-            <button
-              type="button"
-              onClick={() => setDropKey((k) => k + 1)}
-              className="rc-sans mt-2 text-xs font-bold text-[#166534] underline underline-offset-2"
-            >
-              ↺ drop it again
-            </button>
+            <div className="mt-4 rounded-xl border-l-4 border-[#166534] bg-[#eef5e9] px-4 py-3">
+              <p className="rc-sans text-xs font-black uppercase tracking-wider text-[#166534]">
+                Establishing Creditworthiness Through Verified Financial Behavior
+              </p>
+              <p className="mt-1 text-[15px] leading-relaxed text-[#1d2a1e]">
+                We are building open financial infrastructure that allows remittance-dependent
+                households to establish auditable creditworthiness through verified financial
+                behavior—converting SEP-31 settlement velocity and cash-flow consistency into
+                accessible USDC credit while household deliveries always settle first.
+              </p>
+            </div>
 
-            <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-[#344433]">
-              Every remittance you already send is proof. RemitCredit reads that history — not a
-              bank file, not a crypto wallet — and turns it into instant USDC credit. The family
-              still gets paid first.
-            </p>
+            <div className="mt-2 flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setDropKey((k) => k + 1)}
+                className="rc-sans text-xs font-black uppercase tracking-wider text-[#166534] underline underline-offset-4 hover:text-[#1d2a1e]"
+              >
+                ↺ Replay Underwriting Drop
+              </button>
+            </div>
 
+            {/* Primary Product Action CTAs */}
             <div className="mt-6 flex flex-wrap gap-3">
               {!address ? (
                 <button
                   type="button"
                   onClick={connect}
                   disabled={isConnecting}
-                  className="rc-sans rounded-full bg-[#166534] px-5 py-3 text-sm font-black text-white shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5 hover:shadow-[4px_5px_0_#1d2a1e]"
+                  className="rc-sans inline-flex items-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-6 py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-[4px_4px_0_#1d2a1e] transition hover:-translate-y-0.5 hover:shadow-[5px_6px_0_#1d2a1e]"
                 >
-                  <Wallet className="mr-2 inline h-4 w-4" />
-                  {isConnecting ? 'Connecting Freighter…' : 'Open my book → Connect Freighter'}
+                  <Wallet className="h-4 w-4" />
+                  <span>
+                    {isConnecting ? 'Connecting Freighter…' : 'Launch App · Connect Freighter'}
+                  </span>
                 </button>
               ) : kycStatus !== 'VERIFIED' ? (
                 <button
                   type="button"
                   onClick={() => setActivePage('kyc')}
-                  className="rc-sans rounded-full bg-[#166534] px-5 py-3 text-sm font-black text-white shadow-[3px_3px_0_#1d2a1e]"
+                  className="rc-sans inline-flex items-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-6 py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-[4px_4px_0_#1d2a1e] transition hover:-translate-y-0.5"
                 >
-                  Complete SEP-12 KYC <ArrowRight className="ml-1 inline h-4 w-4" />
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>Complete SEP-12 KYC</span>
+                  <ArrowRight className="h-4 w-4" />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => setActivePage('dashboard')}
-                  className="rc-sans rounded-full bg-[#166534] px-5 py-3 text-sm font-black text-white shadow-[3px_3px_0_#1d2a1e]"
+                  className="rc-sans inline-flex items-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-6 py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-[4px_4px_0_#1d2a1e] transition hover:-translate-y-0.5"
                 >
-                  Open my credit vault <ArrowRight className="ml-1 inline h-4 w-4" />
+                  <span>Open Credit Vault</span>
+                  <ArrowRight className="h-4 w-4" />
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={() => setActivePage('remit')}
+                className="rc-sans inline-flex items-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-white px-5 py-3.5 text-xs font-black uppercase tracking-wider text-[#1d2a1e] shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5 hover:bg-[#eef5e9]"
+              >
+                <span>SEP-31 Settlement Rail</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setActivePage('pool')}
-                className="rc-sans rounded-full border-2 border-[#1d2a1e] bg-white px-5 py-3 text-sm font-black"
+                className="rc-sans inline-flex items-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#fff3c4] px-5 py-3.5 text-xs font-black uppercase tracking-wider text-[#8a5a17] shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5"
               >
-                Supply USDC liquidity
+                <Landmark className="h-3.5 w-3.5" />
+                <span>Supply Liquidity</span>
               </button>
             </div>
 
-            <p className="rc-hand mt-5 text-sm text-[#5a6a5a]">
-              — no forms that ask who your father works for. just your own receipts. ✎
+            <p className="rc-sans mt-5 text-[11px] font-bold uppercase tracking-wider text-[#5a6a5a]">
+              ◈ Underwritten by verified payment velocity &amp; CoV cash-flow consistency · Zero
+              static collateral locks
             </p>
           </div>
 
-          {/* RIGHT PAGE — Interactive 2-Page Ledger Book */}
+          {/* RIGHT COLUMN — Interactive 2-Page State Ledger */}
           <div className="rc-book-stage relative border-t-2 border-[#1d2a1e] bg-[#fffdf4] px-5 py-7 sm:px-7 lg:border-l-2 lg:border-t-0">
             <div className="flex items-center justify-between">
               <p className="rc-sans text-[11px] font-black uppercase tracking-widest">
-                {pageTurned ? 'Page 02 · Contract Rules' : 'Page 01 · Live Pool Ledger'}
+                {pageTurned ? 'Page 02 · Risk & Protocol Specs' : 'Page 01 · Live Vault Telemetry'}
               </p>
-              <span className="rc-stamp px-2 py-0.5 text-[10px] font-black">VERIFIED ✓</span>
+              <span className="rc-stamp px-2 py-0.5 font-mono text-[10px] font-black">
+                SOROBAN_V3 ✓
+              </span>
             </div>
 
             <div className="mt-3 flex items-center justify-between">
@@ -349,7 +396,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
                 className="rc-sans inline-flex items-center gap-1.5 rounded-full border border-[#1d2a1e] bg-[#f7f1de] px-3 py-1 text-xs font-bold text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e] transition hover:-translate-y-0.5"
               >
                 <RotateCw className="h-3 w-3" />
-                <span>{pageTurned ? 'Flip back to Page 01' : 'Flip to Page 02'}</span>
+                <span>{pageTurned ? 'Flip to Live Telemetry' : 'Flip to Risk Specs'}</span>
               </button>
               <span className="rc-sans text-[10px] font-bold text-[#5a6a5a]">
                 {pageTurned ? '2 / 2' : '1 / 2'}
@@ -359,72 +406,78 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
             {!pageTurned ? (
               /* PAGE 01: Live Pool Telemetry */
               <div className="rc-sheet mt-4 space-y-3">
-                <div className="rounded-xl border-2 border-[#1d2a1e] bg-[#eef5e9] p-4">
-                  <p className="rc-sans text-[11px] font-bold text-[#166534]">TOTAL IN THE POT</p>
-                  <p className="tabular-nums text-3xl font-black">
+                <div className="rounded-xl border-2 border-[#1d2a1e] bg-[#eef5e9] p-4 shadow-[3px_3px_0_#1d2a1e]">
+                  <p className="rc-sans text-[10px] font-black uppercase tracking-wider text-[#166534]">
+                    TOTAL LIQUIDITY VAULT TVL
+                  </p>
+                  <p className="tabular-nums mt-0.5 text-3xl font-black">
                     ${formatUsdc(poolStats.totalLiquidity, 0)} <span className="text-sm">USDC</span>
                   </p>
-                  <p className="rc-hand text-sm">…and it keeps moving.</p>
+                  <p className="rc-sans mt-1 text-[11px] font-bold text-[#344433]">
+                    Available idle capacity: ${formatUsdc(poolStats.availableLiquidity, 0)} USDC
+                  </p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
-                    <p className="rc-sans text-[10px] font-bold">BORROWED SO FAR</p>
-                    <p className="text-xl font-black">${borrowedLabel}</p>
+                  <div className="rounded-lg border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
+                    <p className="rc-sans text-[10px] font-black text-[#5a6a5a]">ACTIVE DRAWS</p>
+                    <p className="tabular-nums text-xl font-black">${borrowedLabel}</p>
                   </div>
-                  <div className="border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
-                    <p className="rc-sans text-[10px] font-bold">CREDIT RANGE</p>
-                    <p className="text-xl font-black">
+                  <div className="rounded-lg border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
+                    <p className="rc-sans text-[10px] font-black text-[#5a6a5a]">4-TIER CAPS</p>
+                    <p className="tabular-nums text-xl font-black">
                       ${formatUsdc(config.tier1Cap, 0)}–${formatUsdc(config.tier4Cap, 0)}
                     </p>
                   </div>
-                  <div className="border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
-                    <p className="rc-sans text-[10px] font-bold">WATERFALL</p>
-                    <p className="text-xl font-black">
+                  <div className="rounded-lg border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
+                    <p className="rc-sans text-[10px] font-black text-[#5a6a5a]">WATERFALL SPLIT</p>
+                    <p className="tabular-nums text-xl font-black">
                       {formatBps(config.waterfallSplitBps)} /{' '}
                       {formatBps(10000 - config.waterfallSplitBps)}
                     </p>
                   </div>
-                  <div className="border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
-                    <p className="rc-sans text-[10px] font-bold">LTV</p>
-                    <p className="text-xl font-black">50% · rolling 8-avg</p>
+                  <div className="rounded-lg border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
+                    <p className="rc-sans text-[10px] font-black text-[#5a6a5a]">UNDERWRITING</p>
+                    <p className="text-lg font-black">50% · 8-Inflow</p>
                   </div>
                 </div>
-                <p className="rc-hand text-center text-sm">
-                  every line above is on-chain. check it, don&apos;t trust us.
+                <p className="rc-sans text-center text-[11px] font-bold text-[#5a6a5a]">
+                  Real-time Soroban RPC state · Auditable on Stellar Expert
                 </p>
               </div>
             ) : (
-              /* PAGE 02: On-Chain Contract & Identity Seal */
+              /* PAGE 02: On-Chain Contract & Risk Seal */
               <div className="rc-sheet mt-4 space-y-3">
-                <div className="rounded-xl border-2 border-[#1d2a1e] bg-[#fff3c4] p-4">
-                  <p className="rc-sans text-[11px] font-bold text-[#8a5a17]">
-                    SOROBAN CONTRACT SEAL
+                <div className="rounded-xl border-2 border-[#1d2a1e] bg-[#fff3c4] p-4 shadow-[3px_3px_0_#1d2a1e]">
+                  <p className="rc-sans text-[10px] font-black uppercase tracking-wider text-[#8a5a17]">
+                    SOROBAN INFRASTRUCTURE SEAL
                   </p>
-                  <p className="font-mono text-base font-black text-[#1d2a1e]">{shortContractId}</p>
-                  <p className="rc-hand text-xs text-[#5a6a5a]">
-                    immutable rust bytecode on stellar testnet
+                  <p className="mt-0.5 font-mono text-base font-black text-[#1d2a1e]">
+                    {shortContractId}
+                  </p>
+                  <p className="rc-sans mt-1 text-[11px] font-bold text-[#5a6a5a]">
+                    Immutable Rust bytecode on Stellar Testnet
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
-                    <p className="rc-sans text-[10px] font-bold">LOAN MATURITY</p>
+                  <div className="rounded-lg border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
+                    <p className="rc-sans text-[10px] font-black text-[#5a6a5a]">CREDIT TENOR</p>
                     <p className="text-lg font-black">Fixed 30 Days</p>
                   </div>
-                  <div className="border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
-                    <p className="rc-sans text-[10px] font-bold">MIN WIRE / LP</p>
-                    <p className="text-lg font-black">100.00 USDC</p>
+                  <div className="rounded-lg border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
+                    <p className="rc-sans text-[10px] font-black text-[#5a6a5a]">RISK ENGINE</p>
+                    <p className="text-lg font-black">CoV Volatility</p>
                   </div>
-                  <div className="border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
-                    <p className="rc-sans text-[10px] font-bold">SYBIL GUARD</p>
+                  <div className="rounded-lg border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
+                    <p className="rc-sans text-[10px] font-black text-[#5a6a5a]">SYBIL GUARD</p>
                     <p className="text-lg font-black">SEP-12 SHA-256</p>
                   </div>
-                  <div className="border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
-                    <p className="rc-sans text-[10px] font-bold">STRIKE LIMIT</p>
+                  <div className="rounded-lg border border-dashed border-[#1d2a1e]/50 bg-white p-3 text-[#1d2a1e]">
+                    <p className="rc-sans text-[10px] font-black text-[#5a6a5a]">STRIKE ENGINE</p>
                     <p className="text-lg font-black">6 Strikes (+50%)</p>
                   </div>
                 </div>
-                <p className="rc-hand text-center text-sm">
-                  click “Flip back to Page 01” to inspect live pool balances.
+                <p className="rc-sans text-center text-[11px] font-bold text-[#5a6a5a]">
+                  Flip back to Page 01 to inspect live liquidity metrics
                 </p>
               </div>
             )}
@@ -432,7 +485,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
         </div>
       </section>
 
-      {/* NEW: OPENING INSTRUCTIONS & TEST USDC SETUP NOTICE BANNER */}
+      {/* TESTNET SETUP & CLI FUNDING BANNER */}
       <section className="rc-paper rounded-[24px] border-2 border-[#1d2a1e] bg-[#fff3c4] p-5 shadow-[6px_6px_0_#1d2a1e] sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-4">
@@ -441,15 +494,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
             </div>
             <div>
               <div className="rc-sans inline-flex items-center gap-1.5 rounded-full border border-[#8a5a17] bg-white px-2.5 py-0.5 text-[10px] font-black uppercase text-[#8a5a17]">
-                ⚠️ BEFORE USING · TESTNET SETUP REQUIRED
+                ⚠️ TESTNET ENVIRONMENT · MINT TEST USDC FIRST
               </div>
               <h2 className="mt-1 text-xl font-black text-[#1d2a1e]">
-                New Wallets Start with 0.00 USDC — Fund Test USDCs First
+                New Wallets Initialize at 0.00 USDC — Fund Testnet USDC via Soroban CLI
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[#344433] sm:text-sm">
-                Before sending remittances (min 100 USDC), supplying LP liquidity (min 100 USDC), or
-                borrowing, ensure your connected Freighter wallet is on <strong>Stellar Testnet</strong>,
-                has an active USDC trustline, and is filled with Testnet USDC using the Soroban CLI.
+                Before settling cross-border wires (min 100 USDC), supplying LP liquidity (min 100
+                USDC), or drawing credit, verify your Freighter wallet is on{' '}
+                <strong>Stellar Testnet</strong> and funded with Testnet USDC.
               </p>
             </div>
           </div>
@@ -459,40 +512,53 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
             onClick={() => setActivePage('status')}
             className="rc-sans inline-flex items-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-5 py-3 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5"
           >
-            <span>View Protocol Setup &amp; CLI Guide →</span>
+            <span>Open Telemetry &amp; CLI Setup →</span>
           </button>
         </div>
       </section>
 
-      {/* THE BOX — Interactive Click-to-Open / Click-to-Close Crate */}
+      {/* SECTION 01: ATOMIC SETTLEMENT ROUTER (INTERACTIVE CRATE) */}
       <section className="rc-paper rounded-[24px] border-2 border-[#1d2a1e] p-5 shadow-[6px_6px_0_#1d2a1e] sm:p-7">
         <div className="grid items-center gap-8 lg:grid-cols-2">
           <div>
-            <p className="rc-hand text-xl text-[#8a5a17]">first, the box arrives…</p>
+            <div className="rc-sans flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#166534]">
+              <Activity className="h-3.5 w-3.5" />
+              <span>EXECUTION CORE // SEC-01</span>
+            </div>
             <DroppingHeading
-              lines={['One remittance goes in.', 'Two things come out.']}
-              className="text-3xl font-black leading-tight sm:text-4xl"
+              lines={['Atomic Remittance Waterfall & Settlement Router']}
+              className="mt-1 text-3xl font-black leading-tight sm:text-4xl"
             />
             <p className="mt-3 leading-relaxed text-[#344433]">
-              The contract splits it in a single transaction. No waiting room, no “we’ll get back to
-              you in 3–5 days”. If you’re late, the whole thing sweeps to the loan — that’s the
-              deal, written in public.
+              Every SEP-31 transfer executes inside a single Soroban ledger close (~5s finality).
+              Household payouts are prioritized first, while active credit obligations are
+              automatically amortized—sweeping 100% only if past{' '}
+              <code className="rounded bg-[#eef5e9] px-1 font-mono text-xs text-[#166534]">
+                due_at
+              </code>
+              .
             </p>
-            <button
-              type="button"
-              onClick={() => setCrateOpen((prev) => !prev)}
-              className="rc-sans mt-5 inline-flex items-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#f3c969] px-5 py-2.5 text-sm font-black shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5 hover:bg-[#f6d482]"
-            >
-              <span>{crateOpen ? '◼ Click to Close Crate' : '◻ Click to Open Crate'}</span>
-            </button>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setCrateOpen((prev) => !prev)}
+                className="rc-sans inline-flex items-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#f3c969] px-5 py-2.5 text-xs font-black uppercase tracking-wider shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5 hover:bg-[#f6d482]"
+              >
+                <span>{crateOpen ? '◼ Seal Settlement Crate' : '◻ Unpack Waterfall Split'}</span>
+              </button>
+              <span className="rc-sans text-xs font-bold text-[#5a6a5a]">
+                Split: {formatBps(10000 - config.waterfallSplitBps)} direct /{' '}
+                {formatBps(config.waterfallSplitBps)} repay
+              </span>
+            </div>
           </div>
 
           {/* Interactive Single Crate Stage */}
           <div className="flex flex-col items-center">
             <p className="rc-sans mb-3 text-center text-[11px] font-black uppercase tracking-widest text-[#166534]">
               {crateOpen
-                ? '◻ Crate Opened — Click Crate to Seal Shut'
-                : '◼ Crate Sealed — Click Crate to Unpack'}
+                ? '◻ Crate Unpacked — Click Crate to Seal Shut'
+                : '◼ Crate Sealed — Click Crate to Inspect Atomic Split'}
             </p>
 
             <div
@@ -514,35 +580,43 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
                   crateOpen ? 'rc-crate-lid-opened' : 'rc-crate-lid-closed'
                 }`}
               >
-                {crateOpen ? 'REMITS · OPENED ✓' : 'REMITS · THIS SIDE UP ↑'}
+                {crateOpen ? 'SEP-31 · UNPACKED ✓' : 'SEP-31 · VERIFIED INFLOW ↑'}
               </div>
 
               {/* Crate Body */}
-              <div className="relative min-h-[196px] overflow-hidden rounded-b-xl border-2 border-[#1d2a1e] bg-[#d9b06a] p-5 shadow-[6px_6px_0_#1d2a1e] transition group-hover:shadow-[8px_8px_0_#1d2a1e]">
+              <div className="relative min-h-[208px] overflow-hidden rounded-b-xl border-2 border-[#1d2a1e] bg-[#d9b06a] p-5 shadow-[6px_6px_0_#1d2a1e] transition group-hover:shadow-[8px_8px_0_#1d2a1e]">
                 {!crateOpen ? (
                   <div className="rc-crate-content flex flex-col items-center justify-center py-8 text-center">
-                    <p className="text-lg font-black text-[#1d2a1e]">100.00 USDC inside.</p>
+                    <p className="text-lg font-black text-[#1d2a1e]">
+                      100.00+ USDC Verified Wire
+                    </p>
                     <p className="rc-hand mt-1 text-base text-[#344433]">
-                      still sealed — click to split on-chain.
+                      click crate to inspect atomic waterfall split.
                     </p>
                   </div>
                 ) : (
                   <div className="rc-crate-content grid grid-cols-2 gap-3 pt-1">
                     <div className="rc-tape rounded bg-[#dff2d6] p-3 text-[#1d2a1e] shadow">
-                      <p className="rc-sans text-[10px] font-black text-[#166534]">→ FAMILY</p>
-                      <p className="text-xl font-black">
-                        {formatBps(10000 - config.waterfallSplitBps)}
+                      <p className="rc-sans text-[10px] font-black text-[#166534]">
+                        → HOUSEHOLD ({formatBps(10000 - config.waterfallSplitBps)})
                       </p>
-                      <p className="text-xs">Straight to home. No detour.</p>
+                      <p className="tabular-nums text-xl font-black">
+                        ${(100 * waterfallDirectRatio).toFixed(2)}
+                      </p>
+                      <p className="text-xs">Delivered first. Zero detour.</p>
                     </div>
                     <div className="rc-tape rounded bg-[#fff3c4] p-3 text-[#1d2a1e] shadow">
-                      <p className="rc-sans text-[10px] font-black text-[#8a5a17]">→ LOAN</p>
-                      <p className="text-xl font-black">{formatBps(config.waterfallSplitBps)}</p>
-                      <p className="text-xs">Auto-repay. 100% if you’re late.</p>
+                      <p className="rc-sans text-[10px] font-black text-[#8a5a17]">
+                        → CREDIT REPAY ({formatBps(config.waterfallSplitBps)})
+                      </p>
+                      <p className="tabular-nums text-xl font-black">
+                        ${(100 * waterfallRepayRatio).toFixed(2)}
+                      </p>
+                      <p className="text-xs">Auto-amortized (100% if overdue).</p>
                     </div>
                     <p className="col-span-2 pt-1 text-center text-xs font-bold text-[#1d2a1e]">
-                      Fee: {formatBps(config.remitFeeBps)} · cap ${formatUsdc(config.remitFeeCap, 0)}{' '}
-                      · ~5s finality
+                      Backstop Cut: {formatBps(config.remitFeeBps)} · cap $
+                      {formatUsdc(config.remitFeeCap, 0)} · ~5s finality
                     </p>
                   </div>
                 )}
@@ -556,84 +630,103 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
                     : 'pointer-events-none translate-y-2 scale-90 opacity-0'
                 }`}
               >
-                +$ CREDIT SCORE UNLOCKED
+                +1 VERIFIED INFLOW INDEXED
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* THREE RULES — sticky notes */}
+      {/* SECTION 02: THREE CRYPTOGRAPHIC PILLARS */}
       <section className="rc-paper rounded-[24px] border-2 border-[#1d2a1e] p-5 shadow-[6px_6px_0_#1d2a1e] sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="rc-hand text-xl text-[#8a5a17]">the house rules, taped to the wall</p>
+            <div className="rc-sans text-[11px] font-black uppercase tracking-widest text-[#8a5a17]">
+              IMMUTABLE PROTOCOL ARCHITECTURE // SEC-02
+            </div>
             <DroppingHeading
-              lines={['Three rules. No fine print tricks.']}
-              className="text-3xl font-black"
+              lines={['Three Cryptographic Pillars of Cash-Flow Credit']}
+              className="mt-1 text-3xl font-black"
             />
           </div>
           <a
             href={getExplorerContractUrl()}
             target="_blank"
             rel="noreferrer"
-            className="rc-sans text-sm font-bold underline"
+            className="rc-sans inline-flex items-center gap-1 text-xs font-black uppercase tracking-wider text-[#166534] underline"
           >
-            Read the contract yourself ↗
+            <span>Inspect Soroban Bytecode</span>
+            <ArrowUpRight className="h-4 w-4" />
           </a>
         </div>
+
         <div className="mt-6 grid gap-5 md:grid-cols-3">
-          {[
-            {
-              n: '01',
-              t: 'One human = one vault',
-              d: 'An anchor checks your ID once, off-chain. On-chain we only keep a salted hash. No farming ten wallets. Six missed payments and the vault pauses until you cure it.',
-              c: 'bg-[#dff2d6]',
-              r: '-rotate-1',
-            },
-            {
-              n: '02',
-              t: 'Your history is your score',
-              d: `We average your last 8 remittances and lend 50% of that. After ${config.minCyclesRequired} cycles you unlock Tier 1 ($${formatUsdc(config.tier1Cap, 0)}), and you climb to Tier 4 ($${formatUsdc(config.tier4Cap, 0)}).`,
-              c: 'bg-[#fff3c4]',
-              r: 'rotate-1',
-            },
-            {
-              n: '03',
-              t: 'The split never changes',
-              d: 'Every single remittance is split the same way, in the same transaction. Nobody in an office can quietly rewrite it later. That is the whole point.',
-              c: 'bg-[#ffe4d6]',
-              r: '-rotate-1',
-            },
-          ].map((x) => (
-            <article
-              key={x.n}
-              className={`rc-tape ${x.c} ${x.r} rounded-sm border border-[#1d2a1e]/20 p-5 shadow-[4px_4px_0_#1d2a1e22]`}
-            >
-              <p className="rc-sans text-xs font-black">RULE {x.n}</p>
-              <h3 className="mt-2 text-xl font-black">{x.t}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed">{x.d}</p>
-            </article>
-          ))}
+          <article className="rc-tape -rotate-1 rounded-sm border-2 border-[#1d2a1e]/25 bg-[#dff2d6] p-5 shadow-[4px_4px_0_#1d2a1e22]">
+            <div className="flex items-center justify-between">
+              <span className="rc-sans text-xs font-black text-[#166534]">PILLAR 01</span>
+              <Fingerprint className="h-4 w-4 text-[#166534]" />
+            </div>
+            <h3 className="mt-2 text-xl font-black">SEP-12 Identity Nullifiers</h3>
+            <p className="mt-2 text-[15px] leading-relaxed">
+              Whitelisted Anchors verify government IDs off-chain and bind a salted SHA-256
+              identity nullifier on-chain (1 human = 1 credit vault)—preventing multi-wallet
+              farming and pausing accounts after 6 overdue strikes until cured.
+            </p>
+          </article>
+
+          <article className="rc-tape rotate-1 rounded-sm border-2 border-[#1d2a1e]/25 bg-[#fff3c4] p-5 shadow-[4px_4px_0_#1d2a1e22]">
+            <div className="flex items-center justify-between">
+              <span className="rc-sans text-xs font-black text-[#8a5a17]">PILLAR 02</span>
+              <TrendingUp className="h-4 w-4 text-[#8a5a17]" />
+            </div>
+            <h3 className="mt-2 text-xl font-black">Cash-Flow Risk &amp; Scoring</h3>
+            <p className="mt-2 text-[15px] leading-relaxed">
+              Verified remittance inflows compute a rolling 8-transfer mean and Coefficient of
+              Variation (CoV) consistency score at 50% LTV. After {config.minCyclesRequired}{' '}
+              cycles, borrowers unlock Tier 1 (${formatUsdc(config.tier1Cap, 0)}) up to Tier 4 ($
+              {formatUsdc(config.tier4Cap, 0)}).
+            </p>
+          </article>
+
+          <article className="rc-tape -rotate-1 rounded-sm border-2 border-[#1d2a1e]/25 bg-[#ffe4d6] p-5 shadow-[4px_4px_0_#1d2a1e22]">
+            <div className="flex items-center justify-between">
+              <span className="rc-sans text-xs font-black text-[#8a5a17]">PILLAR 03</span>
+              <SplitSquareVertical className="h-4 w-4 text-[#8a5a17]" />
+            </div>
+            <h3 className="mt-2 text-xl font-black">Deterministic Waterfall Rail</h3>
+            <p className="mt-2 text-[15px] leading-relaxed">
+              Incoming SEP-31 wires repay active loans atomically inside{' '}
+              <code className="font-mono text-xs">send_remittance()</code>. Any default drawdown is
+              reimbursed to LPs first with 100% of accrued strike fees upon account rehabilitation.
+            </p>
+          </article>
         </div>
       </section>
 
-      {/* SIMULATOR — try it with your own numbers */}
+      {/* SECTION 03: ALGORITHMIC UNDERWRITING & WATERFALL SIMULATOR */}
       <section className="rc-paper rounded-[24px] border-2 border-[#1d2a1e] p-5 shadow-[6px_6px_0_#1d2a1e] sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-[#1d2a1e]/30 pb-4">
           <div>
-            <p className="rc-hand text-xl text-[#8a5a17]">scribble your numbers here</p>
-            <DroppingHeading lines={['What would you unlock?']} className="text-3xl font-black" />
+            <div className="rc-sans inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-[#166534]">
+              <Sliders className="h-3.5 w-3.5" />
+              <span>ALGORITHMIC UNDERWRITING ENGINE // SEC-03</span>
+            </div>
+            <DroppingHeading
+              lines={['Interactive Credit Capacity & Waterfall Simulator']}
+              className="mt-1 text-3xl font-black"
+            />
           </div>
-          <span className="rc-sans rounded-full bg-[#166534] px-3 py-1 text-xs font-black text-white">
+          <span className="rc-sans rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-3.5 py-1 text-xs font-black text-white shadow-[2px_2px_0_#1d2a1e]">
             {simTierLabel}
           </span>
         </div>
+
         <div className="mt-6 grid gap-6 lg:grid-cols-7">
           <div className="space-y-5 lg:col-span-4">
-            <label className="block">
-              <span className="rc-sans flex justify-between text-sm font-bold">
-                Avg remittance <b className="text-[#166534]">${simMonthlyInflow} USDC</b>
+            <label className="block rounded-xl border border-dashed border-[#1d2a1e]/40 bg-white p-3.5">
+              <span className="rc-sans flex justify-between text-xs font-black uppercase">
+                <span>01 // Rolling 8-Inflow Average</span>
+                <b className="text-sm text-[#166534]">${simMonthlyInflow} USDC</b>
               </span>
               <input
                 type="range"
@@ -642,12 +735,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
                 step={25}
                 value={simMonthlyInflow}
                 onChange={(e) => setSimMonthlyInflow(Number(e.target.value))}
-                className="rc-range w-full"
+                className="rc-range mt-2 w-full"
               />
             </label>
-            <label className="block">
-              <span className="rc-sans flex justify-between text-sm font-bold">
-                Verified cycles <b>{simCycles}</b>
+
+            <label className="block rounded-xl border border-dashed border-[#1d2a1e]/40 bg-white p-3.5">
+              <span className="rc-sans flex justify-between text-xs font-black uppercase">
+                <span>02 // Verified Settlement Cycles</span>
+                <b className="text-sm text-[#1d2a1e]">{simCycles} Cycles</b>
               </span>
               <input
                 type="range"
@@ -655,12 +750,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
                 max={20}
                 value={simCycles}
                 onChange={(e) => setSimCycles(Number(e.target.value))}
-                className="rc-range w-full"
+                className="rc-range mt-2 w-full"
               />
             </label>
-            <label className="block">
-              <span className="rc-sans flex justify-between text-sm font-bold">
-                Loans repaid <b>{simLoansRepaid}</b>
+
+            <label className="block rounded-xl border border-dashed border-[#1d2a1e]/40 bg-white p-3.5">
+              <span className="rc-sans flex justify-between text-xs font-black uppercase">
+                <span>03 // Completed Credit Cycles</span>
+                <b className="text-sm text-[#8a5a17]">{simLoansRepaid} Repaid</b>
               </span>
               <input
                 type="range"
@@ -668,120 +765,139 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
                 max={6}
                 value={simLoansRepaid}
                 onChange={(e) => setSimLoansRepaid(Number(e.target.value))}
-                className="rc-range w-full"
+                className="rc-range mt-2 w-full"
               />
             </label>
-            <p className="rc-hand text-sm">
-              drag them. nothing here touches your wallet — it’s just maths.
+
+            <p className="rc-sans text-[11px] font-bold uppercase tracking-wider text-[#5a6a5a]">
+              FORMULA: MIN(ROLLING_8_AVG × 50%, TIER_HARD_CAP)
             </p>
           </div>
-          <div className="rounded-2xl border-2 border-dashed border-[#166534] bg-[#eef5e9] p-5 lg:col-span-3">
-            <p className="rc-sans text-[11px] font-black uppercase tracking-widest text-[#166534]">
-              Your max credit, today
-            </p>
-            <p className="rc-float tabular-nums mt-2 text-5xl font-black text-[#166534]">
-              ${simCreditLimit.toFixed(2)} <span className="text-base text-[#1d2a1e]">USDC</span>
-            </p>
-            <p className="mt-1 text-sm">
-              {simTier > 0
-                ? `50% of $${simMonthlyInflow} avg · capped at $${simHardCap} (Tier ${simTier})`
-                : `Finish ${config.minCyclesRequired} verified cycles to unlock Tier 1`}
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
-              <div className="bg-white p-2.5">
-                <b className="text-[#8a5a17]">{formatBps(config.waterfallSplitBps)} → loan</b>
-                <br />${simRepayAmount.toFixed(2)}
-              </div>
-              <div className="bg-white p-2.5">
-                <b className="text-[#166534]">
-                  {formatBps(10000 - config.waterfallSplitBps)} → family
+
+          <div className="flex flex-col justify-between rounded-2xl border-2 border-[#1d2a1e] bg-[#eef5e9] p-5 shadow-[4px_4px_0_#1d2a1e] lg:col-span-3">
+            <div>
+              <p className="rc-sans text-[11px] font-black uppercase tracking-widest text-[#166534]">
+                UNDERWRITTEN CREDIT CAPACITY
+              </p>
+              <p className="rc-float tabular-nums mt-2 text-5xl font-black text-[#166534]">
+                ${simCreditLimit.toFixed(2)} <span className="text-base text-[#1d2a1e]">USDC</span>
+              </p>
+              <p className="mt-1.5 text-sm font-medium text-[#344433]">
+                {simTier > 0
+                  ? `50% LTV on $${simMonthlyInflow} rolling average · capped at $${simHardCap} (Tier ${simTier})`
+                  : `Complete ${config.minCyclesRequired} verified cycles to unlock Tier 1`}
+              </p>
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-xl border border-[#1d2a1e]/30 bg-white p-3">
+                <b className="rc-sans block text-[10px] uppercase text-[#8a5a17]">
+                  {formatBps(config.waterfallSplitBps)} → Auto-Repay
                 </b>
-                <br />${simFamilyAmount.toFixed(2)}
+                <span className="tabular-nums text-base font-black text-[#1d2a1e]">
+                  ${simRepayAmount.toFixed(2)}
+                </span>
+              </div>
+              <div className="rounded-xl border border-[#1d2a1e]/30 bg-white p-3">
+                <b className="rc-sans block text-[10px] uppercase text-[#166534]">
+                  {formatBps(10000 - config.waterfallSplitBps)} → Household
+                </b>
+                <span className="tabular-nums text-base font-black text-[#1d2a1e]">
+                  ${simFamilyAmount.toFixed(2)}
+                </span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* PARAMETERS — ledger table */}
+      {/* SECTION 04: INSTITUTIONAL GUARDRAILS & LIVE CONTRACT PARAMETERS */}
       <section className="rc-paper rounded-[24px] border-2 border-[#1d2a1e] p-5 shadow-[6px_6px_0_#1d2a1e] sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="rc-hand text-xl text-[#8a5a17]">the small print, but readable</p>
+            <div className="rc-sans text-[11px] font-black uppercase tracking-widest text-[#8a5a17]">
+              ON-CHAIN RISK ENGINE // SEC-04
+            </div>
             <DroppingHeading
-              lines={['What the contract actually enforces']}
-              className="text-2xl font-black"
+              lines={['Institutional Guardrails & Live Contract Parameters']}
+              className="mt-1 text-2xl font-black sm:text-3xl"
             />
           </div>
           <button
             type="button"
             onClick={() => setActivePage('status')}
-            className="rc-sans text-sm font-bold underline"
+            className="rc-sans inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#166534] underline"
           >
-            Full telemetry →
+            <Cpu className="h-4 w-4" />
+            <span>Full Risk Telemetry &amp; CLI →</span>
           </button>
         </div>
+
         <div className="rc-paper mt-4 overflow-x-auto rounded-xl border-2 border-[#1d2a1e]">
           <table className="rc-sans w-full text-left text-sm">
             <thead>
-              <tr className="border-b-2 border-[#1d2a1e]">
-                <th className="px-4 py-3">Rule</th>
-                <th className="px-4 py-3">Live value</th>
-                <th className="px-4 py-3">How it’s enforced</th>
-                <th className="px-4 py-3 text-right">Status</th>
+              <tr className="border-b-2 border-[#1d2a1e] bg-[#fffdf4]">
+                <th className="px-4 py-3 text-xs font-black uppercase">Parameter Specification</th>
+                <th className="px-4 py-3 text-xs font-black uppercase">Live On-Chain Value</th>
+                <th className="px-4 py-3 text-xs font-black uppercase">Contract Enforcement</th>
+                <th className="px-4 py-3 text-right text-xs font-black uppercase">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-dashed divide-[#1d2a1e]/30">
               <tr>
-                <td className="px-4 py-3 font-bold">Loan maturity</td>
-                <td className="px-4 py-3">Fixed 30 days</td>
-                <td className="px-4 py-3 font-mono text-xs">borrow(…, 2_592_000)</td>
+                <td className="px-4 py-3 font-bold">Borrower Credit Tenor</td>
+                <td className="px-4 py-3">Fixed 30 Days</td>
+                <td className="px-4 py-3 font-mono text-xs">
+                  borrow(beneficiary, principal, 2_592_000)
+                </td>
                 <td className="px-4 py-3 text-right font-black text-[#166534]">ENFORCED</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-bold">Remittance fee</td>
+                <td className="px-4 py-3 font-bold">Remittance Backstop Fee</td>
                 <td className="px-4 py-3">
-                  {formatBps(config.remitFeeBps)} · cap ${formatUsdc(config.remitFeeCap, 0)}
+                  {formatBps(config.remitFeeBps)} (Capped at ${formatUsdc(config.remitFeeCap, 0)}{' '}
+                  USDC)
                 </td>
-                <td className="px-4 py-3">Risk &amp; reserve routing</td>
+                <td className="px-4 py-3">First-Loss Reserve Capitalization</td>
                 <td className="px-4 py-3 text-right font-black text-[#166534]">ACTIVE</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-bold">Loan fee &amp; yield</td>
+                <td className="px-4 py-3 font-bold">Credit Fee &amp; Yield Split</td>
                 <td className="px-4 py-3">
-                  {formatBps(config.loanFeeBps)} flat · {formatBps(10000 - config.backstopFeeBps)}{' '}
-                  LP yield
+                  {formatBps(config.loanFeeBps)} Flat ({formatBps(10000 - config.backstopFeeBps)}{' '}
+                  LP Yield)
                 </td>
-                <td className="px-4 py-3">Pro-rata distribution</td>
+                <td className="px-4 py-3">Pro-Rata Share Yield Distribution</td>
                 <td className="px-4 py-3 text-right font-black text-[#166534]">ACTIVE</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-bold">Default &amp; recovery</td>
-                <td className="px-4 py-3">6 strikes · +50% cure penalty</td>
-                <td className="px-4 py-3">LPs repaid first</td>
+                <td className="px-4 py-3 font-bold">Default &amp; LP Recovery</td>
+                <td className="px-4 py-3">6 Overdue Strikes (+50% Cure Penalty)</td>
+                <td className="px-4 py-3">LPs Reimbursed Principal + 100% Strike Fees First</td>
                 <td className="px-4 py-3 text-right font-black text-[#8a5a17]">SYBIL_LOCKED</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-bold">Anchor rails</td>
-                <td className="px-4 py-3">SEP-12 KYC · SEP-31</td>
-                <td className="px-4 py-3">Salted SHA-256 nullifier</td>
+                <td className="px-4 py-3 font-bold">Stellar Anchor Rails</td>
+                <td className="px-4 py-3">SEP-12 KYC &amp; SEP-31 Settlement</td>
+                <td className="px-4 py-3">Salted SHA-256 Identity Nullifier</td>
                 <td className="px-4 py-3 text-right font-black">TESTNET_READY</td>
               </tr>
             </tbody>
           </table>
         </div>
+
         <div className="rc-sans mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-[#1d2a1e]/50 bg-white px-4 py-3 text-xs text-[#1d2a1e]">
-          <span className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-[#166534]" /> Deployed on Stellar Soroban Testnet (
-            {shortContractId})
+          <span className="flex items-center gap-2 font-bold">
+            <CheckCircle2 className="h-4 w-4 text-[#166534]" /> Deployed &amp; verified on Stellar
+            Soroban Testnet ({shortContractId})
           </span>
           <a
             href={getExplorerContractUrl()}
             target="_blank"
             rel="noreferrer"
-            className="font-bold underline"
+            className="font-black text-[#166534] underline"
           >
-            Verify on Stellar Expert ↗
+            Verify Contract Bytecode on Stellar Expert ↗
           </a>
         </div>
       </section>

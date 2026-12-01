@@ -27,7 +27,7 @@ logger = logging.getLogger("remit_keeper_serverless")
 
 def run_full_keeper_sweep() -> dict:
     """
-    Executes one complete protocol sweep:
+    Executes one complete protocol telemetry and maintenance sweep:
     1. Ensures Google Sheets ledger tabs exist
     2. Indexes latest Soroban contract events
     3. Extends Persistent TTLs and enforces overdue 6-strike defaults / bans on-chain

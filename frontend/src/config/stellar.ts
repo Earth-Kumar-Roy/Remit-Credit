@@ -1,5 +1,7 @@
 const RAW_KEEPER_URL = (
-  import.meta.env.VITE_KEEPER_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:8000')
+  import.meta.env.DEV
+    ? 'http://127.0.0.1:8000'
+    : import.meta.env.VITE_KEEPER_API_URL || '/api'
 ).replace(/\/+$/, '');
 
 const RESOLVED_KEEPER_API_URL =

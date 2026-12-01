@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Activity,
   BookOpen,
   Check,
   CheckCircle2,
@@ -32,6 +33,18 @@ interface ProtocolStatusPageProps {
   poolStats: PoolStatsData;
   config: ProtocolConfigData;
   keeperOnline: boolean;
+}
+
+interface GlobalRiskTelemetry {
+  timestamp_ist?: string;
+  corridor_scope?: string;
+  network?: string;
+  total_volume_usdc?: number;
+  sample_transfers?: number;
+  average_transfer_usdc?: number;
+  baseline_default_probability?: number;
+  backstop_stress_ratio?: number;
+  status?: string;
 }
 
 interface DroppingHeadingProps {
@@ -100,6 +113,21 @@ export const ProtocolStatusPage: React.FC<ProtocolStatusPageProps> = ({
 }) => {
   const { address, isConnecting, connect, setActivePage } = useWallet();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [riskTelemetry, setRiskTelemetry] = useState<GlobalRiskTelemetry | null>(null);
+
+  useEffect(() => {
+    if (!keeperOnline) return;
+    let cancelled = false;
+    fetch(`${STELLAR_CONFIG.keeperApiUrl}/risk/protocol`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setRiskTelemetry(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [keeperOnline]);
 
   const handleCopy = (key: string, text: string) => {
     navigator.clipboard.writeText(text);
@@ -173,6 +201,17 @@ stellar contract invoke \\
   const lpYieldShareBps = Math.max(0, 10_000 - config.backstopFeeBps);
   const directSplitBps = Math.max(0, 10_000 - config.waterfallSplitBps);
 
+  const poolUtilizationPct =
+    poolStats.totalLiquidity > 0n
+      ? ((Number(poolStats.totalLent) / Number(poolStats.totalLiquidity)) * 100).toFixed(2)
+      : '0.00';
+
+  const baselineDefaultProbPct = (
+    (riskTelemetry?.baseline_default_probability ?? 0.018) * 100
+  ).toFixed(2);
+
+  const backstopStressPct = ((riskTelemetry?.backstop_stress_ratio ?? 0.125) * 100).toFixed(1);
+
   return (
     <div className="rc-human space-y-8 pb-12 text-[#1d2a1e]">
       <style>{`
@@ -191,7 +230,7 @@ stellar contract invoke \\
       <section className="rc-paper relative overflow-hidden rounded-[28px] border-2 border-[#1d2a1e] p-6 shadow-[8px_8px_0_#1d2a1e] sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-[#1d2a1e]/30 pb-3">
           <span className="rc-sans text-[10px] font-black uppercase tracking-widest text-[#166534]">
-            ⌜ SEC_06 // PROTOCOL_SPECIFICATION &amp; TELEMETRY ⌝
+            ⌜ SEC_06 // INFRASTRUCTURE_SPECIFICATION &amp; RISK TELEMETRY ⌝
           </span>
           <span className="rc-stamp px-2.5 py-0.5 font-mono text-[10px] font-black">
             SOROBAN V3 SPEC
@@ -205,19 +244,19 @@ stellar contract invoke \\
             </div>
             <div>
               <div className="rc-sans flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-widest">
-                <span className="text-[#166534]">◈ SOROBAN V3 TECHNICAL SPECIFICATION</span>
+                <span className="text-[#166534]">◈ CASH-FLOW CREDIT INFRASTRUCTURE</span>
                 <span className="text-[#5a6a5a]">//</span>
                 <span className="text-[#8a5a17]">SEP-12 &amp; SEP-31 STANDARD</span>
               </div>
               <DroppingHeading
                 as="h1"
-                lines={['Protocol Documentation & Live Risk Telemetry']}
+                lines={['Infrastructure Specification & Live Risk Telemetry']}
                 className="mt-1 text-2xl font-black tracking-tight text-[#1d2a1e] sm:text-4xl"
               />
               <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#344433] sm:text-sm">
-                Complete architectural reference for RemitCredit&apos;s 4-tier cash-flow underwriting,
-                pro-rata ERC-4626 liquidity vault, remittance fee routing, and LP-first default
-                rehabilitation.
+                Complete architectural reference for RemitCredit&apos;s 4-tier cash-flow
+                underwriting, Coefficient of Variation (CoV) volatility risk modeling, pro-rata
+                ERC-4626 liquidity vault, and LP-first default rehabilitation.
               </p>
             </div>
           </div>
@@ -251,7 +290,7 @@ stellar contract invoke \\
               }`}
             >
               <Database className="h-3.5 w-3.5" />
-              <span>{keeperOnline ? 'KEEPER + SHEETS: ONLINE' : 'KEEPER: STANDBY'}</span>
+              <span>{keeperOnline ? 'KEEPER + RISK ENGINE: ONLINE' : 'KEEPER: STANDBY'}</span>
             </span>
           </div>
         </div>
@@ -354,6 +393,78 @@ stellar contract invoke \\
             </div>
             <div className="rc-sans mt-0.5 text-[10px] font-bold text-[#4a5a4a]">
               WHITELISTED KYC ISSUER
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* LIVE UNDERWRITING & RISK MODEL TELEMETRY */}
+      <section className="rc-paper rounded-[24px] border-2 border-[#1d2a1e] p-6 shadow-[6px_6px_0_#1d2a1e] sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-[#1d2a1e]/30 pb-4">
+          <div className="flex items-center gap-2.5">
+            <Activity className="h-5 w-5 text-[#166534]" />
+            <div>
+              <span className="rc-sans text-[10px] font-black uppercase tracking-widest text-[#166534]">
+                RISK_ENGINE // COHORT &amp; POOL STRESS TELEMETRY
+              </span>
+              <DroppingHeading
+                lines={['Live Cross-Border Risk Model & Stress Coverage']}
+                className="mt-0.5 text-xl font-black text-[#1d2a1e]"
+              />
+            </div>
+          </div>
+          <span className="rounded-full border-2 border-[#1d2a1e] bg-[#dff2d6] px-3 py-1 font-mono text-[11px] font-black text-[#166534] shadow-[2px_2px_0_#1d2a1e]">
+            MODEL STATUS: {riskTelemetry?.status || 'HEALTHY'}
+          </span>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border-2 border-[#1d2a1e] bg-[#eef5e9] p-4 shadow-[3px_3px_0_#1d2a1e]">
+            <div className="rc-sans text-[10px] font-black uppercase text-[#166534]">
+              Indexed Cohort Volume
+            </div>
+            <div className="tabular-nums mt-1 text-2xl font-black text-[#1d2a1e]">
+              ${(riskTelemetry?.total_volume_usdc ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </div>
+            <div className="rc-sans mt-1 text-[11px] font-bold text-[#4a5a4a]">
+              {riskTelemetry?.sample_transfers ?? 0} verified wires · avg $
+              {(riskTelemetry?.average_transfer_usdc ?? 0).toFixed(2)}
+            </div>
+          </div>
+
+          <div className="rounded-xl border-2 border-[#1d2a1e] bg-[#fff3c4] p-4 shadow-[3px_3px_0_#1d2a1e]">
+            <div className="rc-sans text-[10px] font-black uppercase text-[#8a5a17]">
+              Baseline Default Probability
+            </div>
+            <div className="tabular-nums mt-1 text-2xl font-black text-[#8a5a17]">
+              {baselineDefaultProbPct}%
+            </div>
+            <div className="rc-sans mt-1 text-[11px] font-bold text-[#4a5a4a]">
+              Rolling 8-inflow CoV &le; 0.65 threshold
+            </div>
+          </div>
+
+          <div className="rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] p-4 shadow-[3px_3px_0_#1d2a1e]">
+            <div className="rc-sans text-[10px] font-black uppercase text-[#5a6a5a]">
+              Pool Utilization Ratio
+            </div>
+            <div className="tabular-nums mt-1 text-2xl font-black text-[#1d2a1e]">
+              {poolUtilizationPct}%
+            </div>
+            <div className="rc-sans mt-1 text-[11px] font-bold text-[#4a5a4a]">
+              ${formatUsdc(poolStats.totalLent, 0)} drawn / ${formatUsdc(poolStats.totalLiquidity, 0)} TVL
+            </div>
+          </div>
+
+          <div className="rounded-xl border-2 border-[#1d2a1e] bg-[#dff2d6] p-4 shadow-[3px_3px_0_#1d2a1e]">
+            <div className="rc-sans text-[10px] font-black uppercase text-[#166534]">
+              Backstop Stress Adequacy
+            </div>
+            <div className="tabular-nums mt-1 text-2xl font-black text-[#166534]">
+              {backstopStressPct}% Target
+            </div>
+            <div className="rc-sans mt-1 text-[11px] font-bold text-[#4a5a4a]">
+              Live Reserve: ${formatUsdc(poolStats.backstopReserve)} USDC
             </div>
           </div>
         </div>

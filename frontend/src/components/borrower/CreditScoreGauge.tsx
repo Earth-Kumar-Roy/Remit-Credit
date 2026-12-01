@@ -1,5 +1,8 @@
+
 import React, { useEffect, useRef, useState } from 'react';
 import { Award, Ban, CheckCircle2, Clock, TrendingUp } from 'lucide-react';
+import { STELLAR_CONFIG } from '@/config/stellar';
+import { useWallet } from '@/context/WalletContext';
 import { BorrowerProfileData, ProtocolConfigData } from '@/hooks/useBorrowerProfile';
 import { formatUsdc } from '@/utils/stroops';
 
@@ -8,13 +11,20 @@ interface CreditScoreGaugeProps {
   config: ProtocolConfigData;
 }
 
+interface BorrowerRiskData {
+  volatility_score: number;
+  consistency_grade: string;
+}
+
 export const CreditScoreGauge: React.FC<CreditScoreGaugeProps> = ({
   profile,
   config,
 }) => {
+  const { address } = useWallet();
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const wasVisible = useRef(false);
   const [dropKey, setDropKey] = useState(0);
+  const [riskData, setRiskData] = useState<BorrowerRiskData | null>(null);
 
   useEffect(() => {
     const el = headingRef.current;
@@ -31,7 +41,24 @@ export const CreditScoreGauge: React.FC<CreditScoreGaugeProps> = ({
     return () => obs.disconnect();
   }, []);
 
-  const titleWords = ['On-Chain', 'Remittance', 'Score'];
+  useEffect(() => {
+    if (!address) {
+      setRiskData(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(`${STELLAR_CONFIG.keeperApiUrl}/risk/metrics/${address}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setRiskData(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [address, profile.remittanceCycles]);
+
+  const titleWords = ['Cash-Flow', 'Credit', 'Score'];
 
   const minScore = 250;
   const maxScore = 850;
@@ -71,10 +98,17 @@ export const CreditScoreGauge: React.FC<CreditScoreGaugeProps> = ({
     strokeColor = '#8a5a17';
   }
 
+  const consistencyDisplay =
+    riskData && riskData.consistency_grade !== 'UNRATED'
+      ? `${riskData.consistency_grade} (CoV ${riskData.volatility_score.toFixed(2)})`
+      : profile.remittanceCycles > 0
+      ? 'A+ (ACTIVE)'
+      : 'UNRATED';
+
   return (
     <div className="rc-paper relative flex flex-col justify-between overflow-hidden rounded-[24px] border-2 border-[#1d2a1e] p-6 text-[#1d2a1e] shadow-[6px_6px_0_#1d2a1e]">
       <span className="pointer-events-none absolute left-4 top-2.5 select-none font-mono text-[9px] font-bold text-[#5a6a5a]">
-        ⌜ SCORE_MATRIX ⌝
+        ⌜ UNDERWRITING_MATRIX ⌝
       </span>
 
       <div className="mt-2 flex items-start justify-between gap-3">
@@ -86,7 +120,7 @@ export const CreditScoreGauge: React.FC<CreditScoreGaugeProps> = ({
             ref={headingRef}
             key={dropKey}
             className="mt-0.5 text-xl font-black text-[#1d2a1e]"
-            aria-label="On-Chain Remittance Score"
+            aria-label="Cash-Flow Credit Score"
           >
             {titleWords.map((w, i) => (
               <span
@@ -99,7 +133,7 @@ export const CreditScoreGauge: React.FC<CreditScoreGaugeProps> = ({
             ))}
           </h2>
           <p className="mt-0.5 text-xs text-[#344433]">
-            Rolling 8-inflow underwriting &amp; 4-tier progressive caps
+            Rolling 8-inflow underwriting &amp; consistency risk grade
           </p>
         </div>
 
@@ -158,6 +192,11 @@ export const CreditScoreGauge: React.FC<CreditScoreGaugeProps> = ({
 
       {/* Cycle Eligibility Bar & Ledger Sub-Blocks */}
       <div className="space-y-3 border-t-2 border-dashed border-[#1d2a1e]/30 pt-4">
+        <div className="flex items-center justify-between rounded-lg border border-dashed border-[#1d2a1e]/40 bg-white px-3 py-1.5 font-mono text-[11px]">
+          <span className="font-bold text-[#5a6a5a]">CASH-FLOW CONSISTENCY:</span>
+          <span className="font-black text-[#166534]">{consistencyDisplay}</span>
+        </div>
+
         <div>
           <div className="rc-sans mb-1.5 flex items-center justify-between text-[11px] font-bold">
             <span className="uppercase text-[#5a6a5a]">CYCLE THRESHOLD</span>

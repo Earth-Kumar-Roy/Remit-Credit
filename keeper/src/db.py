@@ -265,3 +265,29 @@ def fetch_recent_events(
 
     merged.sort(key=lambda item: (int(item.get("ledger") or 0), str(item.get("event_id") or "")), reverse=True)
     return merged[:limit]
+
+
+# --- Risk Modeling & Telemetry Helpers (Google Sheets "RiskMetrics" Tab) ---
+
+
+def log_risk_metrics_snapshot(snapshot: Dict[str, Any]) -> Dict[str, Any]:
+    """Logs a risk telemetry snapshot to the RiskMetrics Google Sheets tab."""
+    return _gas_post(
+        {
+            "action": "log_risk_metrics",
+            "snapshot": snapshot,
+        }
+    )
+
+
+def fetch_risk_metrics(wallet: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Retrieves risk metrics telemetry from Google Sheets."""
+    params: Dict[str, Any] = {"action": "get_risk_metrics"}
+    if wallet:
+        params["wallet"] = wallet.strip().upper()
+    try:
+        res = _gas_get(params)
+        return res.get("metrics", [])
+    except Exception as exc:
+        logger.debug("Could not fetch risk metrics from Sheets: %s", exc)
+        return []
