@@ -36,9 +36,8 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [activeRole, setActiveRole] = useState<ActiveRole>('borrower');
   const [activePage, setActivePage] = useState<AppPage>('landing');
 
-  const verifyNetwork = useCallback(async () => {
-    try {
-      const details = await getNetworkDetails();
+  const evaluateNetworkDetails = useCallback(
+    (details: { error?: string; network?: string; networkPassphrase?: string }) => {
       if (details.error) {
         setNetworkError(details.error);
         return false;
@@ -51,27 +50,33 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
       setNetworkError(null);
       return true;
+    },
+    []
+  );
+
+  const verifyNetwork = useCallback(async () => {
+    try {
+      const details = await getNetworkDetails();
+      return evaluateNetworkDetails(details);
     } catch {
       return false;
     }
-  }, []);
+  }, [evaluateNetworkDetails]);
 
   useEffect(() => {
     let mounted = true;
     (async () => {
       try {
-        const conn = await isConnected();
+        const [conn, allowed] = await Promise.all([isConnected(), isAllowed()]);
         if (!mounted) return;
         setIsWalletInstalled(Boolean(conn.isConnected));
 
-        if (conn.isConnected) {
-          const allowed = await isAllowed();
-          if (allowed.isAllowed) {
-            const addrResp = await getAddress();
-            if (mounted && addrResp.address) {
-              setAddress(addrResp.address);
-              await verifyNetwork();
-            }
+        if (conn.isConnected && allowed.isAllowed) {
+          const [addrResp, netDetails] = await Promise.all([getAddress(), getNetworkDetails()]);
+          if (!mounted) return;
+          if (addrResp.address) {
+            setAddress(addrResp.address);
+            evaluateNetworkDetails(netDetails);
           }
         }
       } catch {
@@ -81,7 +86,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return () => {
       mounted = false;
     };
-  }, [verifyNetwork]);
+  }, [evaluateNetworkDetails]);
 
   const connect = useCallback(async () => {
     setIsConnecting(true);
@@ -95,20 +100,20 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
       setIsWalletInstalled(true);
 
-      const access = await requestAccess();
+      const [access, netDetails] = await Promise.all([requestAccess(), getNetworkDetails()]);
       if (access.error) {
         setNetworkError(access.error);
         return;
       }
       if (access.address) {
         setAddress(access.address);
-        await verifyNetwork();
+        evaluateNetworkDetails(netDetails);
         setActivePage((prev) => (prev === 'landing' ? 'dashboard' : prev));
       }
     } finally {
       setIsConnecting(false);
     }
-  }, [verifyNetwork]);
+  }, [evaluateNetworkDetails]);
 
   const disconnect = useCallback(() => {
     setAddress(null);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { STELLAR_CONFIG } from '@/config/stellar';
 import { useWallet } from '@/context/WalletContext';
 
@@ -28,45 +28,102 @@ export interface KycRegistrationInput {
   id_number: string;
 }
 
+interface CachedKycEntry {
+  status: KycStanding;
+  record: KycCustomerRecord | null;
+  fetchedAt: number;
+}
+
+// Ephemeral in-memory session cache (no localStorage)
+const memoryKycCache = new Map<string, CachedKycEntry>();
+const inflightKycRequests = new Map<string, Promise<CachedKycEntry>>();
+
+async function fetchKycFromKeeper(wallet: string): Promise<CachedKycEntry> {
+  const existing = inflightKycRequests.get(wallet);
+  if (existing) return existing;
+
+  const request = (async () => {
+    const url = new URL(`${STELLAR_CONFIG.keeperApiUrl}/sep12/customer`);
+    url.searchParams.set('wallet', wallet);
+
+    const res = await fetch(url.toString());
+    const json = await res.json();
+    if (!res.ok) {
+      throw new Error(json.detail || `KYC check failed (${res.status})`);
+    }
+
+    const entry: CachedKycEntry = {
+      status: (json.kyc_status || 'UNVERIFIED') as KycStanding,
+      record: json.record || null,
+      fetchedAt: Date.now(),
+    };
+    memoryKycCache.set(wallet, entry);
+    return entry;
+  })().finally(() => {
+    inflightKycRequests.delete(wallet);
+  });
+
+  inflightKycRequests.set(wallet, request);
+  return request;
+}
+
 export function useKycStatus() {
   const { address } = useWallet();
-  const [status, setStatus] = useState<KycStanding>('UNVERIFIED');
-  const [record, setRecord] = useState<KycCustomerRecord | null>(null);
+  const cached = address ? memoryKycCache.get(address) : undefined;
+
+  const [status, setStatus] = useState<KycStanding>(cached?.status ?? 'UNVERIFIED');
+  const [record, setRecord] = useState<KycCustomerRecord | null>(cached?.record ?? null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-
-  const checkStatus = useCallback(async () => {
-    if (!address) {
-      setStatus('UNVERIFIED');
-      setRecord(null);
-      setError(null);
-      return;
-    }
-
-    setIsLoading(true);
-    setError(null);
-    try {
-      const url = new URL(`${STELLAR_CONFIG.keeperApiUrl}/sep12/customer`);
-      url.searchParams.set('wallet', address);
-
-      const res = await fetch(url.toString());
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.detail || `KYC check failed (${res.status})`);
-      }
-
-      const standing = (json.kyc_status || 'UNVERIFIED') as KycStanding;
-      setStatus(standing);
-      setRecord(json.record || null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to verify SEP-12 KYC status.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [address]);
+  const activeWalletRef = useRef<string | null>(address);
 
   useEffect(() => {
-    checkStatus();
+    activeWalletRef.current = address;
+  }, [address]);
+
+  const checkStatus = useCallback(
+    async (forceRefresh = false) => {
+      if (!address) {
+        setStatus('UNVERIFIED');
+        setRecord(null);
+        setError(null);
+        setIsLoading(false);
+        return;
+      }
+
+      const memEntry = memoryKycCache.get(address);
+      if (memEntry) {
+        setStatus(memEntry.status);
+        setRecord(memEntry.record);
+        // Skip redundant network hit if verified within last 2 minutes unless forced
+        if (!forceRefresh && memEntry.status === 'VERIFIED' && Date.now() - memEntry.fetchedAt < 120_000) {
+          setIsLoading(false);
+          return;
+        }
+      } else {
+        setIsLoading(true);
+      }
+
+      setError(null);
+      try {
+        const fresh = await fetchKycFromKeeper(address);
+        if (activeWalletRef.current !== address) return;
+        setStatus(fresh.status);
+        setRecord(fresh.record);
+      } catch (err) {
+        if (activeWalletRef.current !== address) return;
+        setError(err instanceof Error ? err.message : 'Unable to verify SEP-12 KYC status.');
+      } finally {
+        if (activeWalletRef.current === address) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [address]
+  );
+
+  useEffect(() => {
+    checkStatus(false);
   }, [checkStatus]);
 
   const submitKycRegistration = useCallback(
@@ -96,7 +153,19 @@ export function useKycStatus() {
           throw new Error(json.detail || 'SEP-12 KYC verification failed.');
         }
 
-        await checkStatus();
+        const immediateStatus = (json.kyc_status || 'VERIFIED') as KycStanding;
+        const immediateRecord = (json.record || null) as KycCustomerRecord | null;
+        memoryKycCache.set(address, {
+          status: immediateStatus,
+          record: immediateRecord,
+          fetchedAt: Date.now(),
+        });
+        setStatus(immediateStatus);
+        setRecord(immediateRecord);
+
+        if (!immediateRecord) {
+          await checkStatus(true);
+        }
         return json;
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'SEP-12 KYC registration failed.';
@@ -109,12 +178,14 @@ export function useKycStatus() {
     [address, checkStatus]
   );
 
+  const refreshKycStatus = useCallback(() => checkStatus(true), [checkStatus]);
+
   return {
     kycStatus: status,
     kycRecord: record,
     isKycLoading: isLoading,
     kycError: error,
-    refreshKycStatus: checkStatus,
+    refreshKycStatus,
     submitKycRegistration,
   };
 }
