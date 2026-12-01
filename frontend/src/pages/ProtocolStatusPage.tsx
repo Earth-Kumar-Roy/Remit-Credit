@@ -105,6 +105,7 @@ const DroppingHeading: React.FC<DroppingHeadingProps> = ({
 };
 
 const REMIT_CONTRACT_ID = 'CCPRKASCF2M3SQ5XKK323KF4WKJ32IHIDAM6D75D5EMH6S6JM7KKT46P';
+const USDC_ISSUER_ADDRESS = 'GBDDZTMZ34KYWVULUZOOR4FSDBHWUEPV3TIPO5FQ4HRRBE75UWB3AVUQ';
 
 export const ProtocolStatusPage: React.FC<ProtocolStatusPageProps> = ({
   poolStats,
@@ -135,68 +136,79 @@ export const ProtocolStatusPage: React.FC<ProtocolStatusPageProps> = ({
     setTimeout(() => setCopiedKey(null), 1800);
   };
 
-  const targetWalletPlaceholder = address || '<YOUR_FREIGHTER_G_ADDRESS>';
+  const targetWalletLine = address
+    ? `# Connected Freighter Wallet (auto-detected): ${address}`
+    : `# Tip: Connect Freighter above or substitute your G... address directly`;
 
-  const cliSetupSnippet = `# 1. Generate & fund a Stellar Testnet CLI signer (for gas & contract calls)
-stellar keys generate alice --network testnet --fund
+  const cliSetupSnippet = `# ==============================================================================
+# 1. ENVIRONMENT & CONTRACT CONFIGURATION (PowerShell)
+# ==============================================================================
+$PASSPHRASE = "Test SDF Network ; September 2015"
+$env:STELLAR_NETWORK_PASSPHRASE = $PASSPHRASE
+$USDC_SAC_ID = "${STELLAR_CONFIG.usdcSacId}"
+$USDC_ISSUER = "${USDC_ISSUER_ADDRESS}"
+$REMIT_CONTRACT_ID = "${REMIT_CONTRACT_ID}"
+${targetWalletLine}
 
-# 2. Establish USDC trustline on your wallet (Issuer: GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5)
-stellar tx new change-trust \\
-  --source-account alice \\
-  --line USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5 \\
-  --network testnet
+# ==============================================================================
+# 2. GENERATE 3 ROLE-SPECIFIC TESTNET WALLETS (LP, B1 SENDER, B2 BORROWER)
+# ==============================================================================
+stellar keys rm lp-wallet --all 2>$null
+stellar keys rm b1-wallet --all 2>$null
+stellar keys rm b2-wallet --all 2>$null
 
-# 3. Invoke USDC SAC to fill your connected wallet with 1,000.00 Testnet USDC (10,000,000,000 stroops)
-stellar contract invoke \\
-  --id ${STELLAR_CONFIG.usdcSacId} \\
-  --source-account alice \\
-  --network testnet \\
-  -- mint \\
-  --to ${targetWalletPlaceholder} \\
-  --amount 10000000000
+stellar keys generate lp-wallet --network testnet
+stellar keys generate b1-wallet --network testnet
+stellar keys generate b2-wallet --network testnet
 
-# 4. Build, optimize & deploy RemitCredit v3 Soroban contract
-cd contracts/remit_credit
-cargo build --target wasm32-unknown-unknown --release
+$LP_PUB = (stellar keys address lp-wallet).Trim()
+$B1_PUB = (stellar keys address b1-wallet).Trim()
+$B2_PUB = (stellar keys address b2-wallet).Trim()
 
-stellar contract optimize \\
-  --wasm target/wasm32-unknown-unknown/release/remit_credit.wasm \\
-  --output target/wasm32-unknown-unknown/release/remit_credit_optimized.wasm
+# ==============================================================================
+# 3. FUND ALL 3 WALLETS WITH TESTNET XLM VIA FRIENDBOT
+# ==============================================================================
+foreach ($pub in @($LP_PUB, $B1_PUB, $B2_PUB)) {
+  Invoke-RestMethod -Uri "https://friendbot.stellar.org/?addr=$pub" | Out-Null
+}
 
-stellar contract deploy \\
-  --wasm target/wasm32-unknown-unknown/release/remit_credit_optimized.wasm \\
-  --source-account alice \\
-  --network testnet
+# ==============================================================================
+# 4. ESTABLISH CLASSIC USDC TRUSTLINES (REQUIRED BEFORE SAC MINT)
+# ==============================================================================
+foreach ($alias in @("lp-wallet", "b1-wallet", "b2-wallet")) {
+  stellar tx new change-trust \`
+    --source-account $alias \`
+    --line "USDC:$USDC_ISSUER" \`
+    --network testnet \`
+    --network-passphrase $PASSPHRASE
+}
 
-# 5. Initialize RemitCredit v3 protocol on Soroban Testnet
-stellar contract invoke \\
-  --id ${REMIT_CONTRACT_ID} \\
-  --source-account alice \\
-  --network testnet \\
-  -- initialize \\
-    --admin <ADMIN_ADDRESS> \\
-    --usdc_sac ${STELLAR_CONFIG.usdcSacId} \\
-    --anchor ${STELLAR_CONFIG.anchorPublicKey} \\
-    --remit_fee_bps 200 \\
-    --remit_fee_cap 150000000 \\
-    --loan_fee_bps 250 \\
-    --backstop_fee_bps 2000 \\
-    --waterfall_split_bps 4000 \\
-    --loan_duration_secs 2592000 \\
-    --min_cycles_required 3 \\
-    --min_cycle_interval_secs 30 \\
-    --post_repay_cooldown_secs 60 \\
-    --tier1_cap 500000000 \\
-    --tier2_cap 1000000000 \\
-    --tier3_cap 2000000000 \\
-    --tier4_cap 4000000000
+# ==============================================================================
+# 5. MINT 2,000.00 TESTNET USDC (20,000,000,000 STROOPS) USING SAC ISSUER 'admin'
+# ==============================================================================
+foreach ($pub in @($LP_PUB, $B1_PUB, $B2_PUB)) {
+  stellar contract invoke \`
+    --id $USDC_SAC_ID \`
+    --source-account admin \`
+    --network testnet \`
+    --network-passphrase $PASSPHRASE \`
+    -- mint \`
+    --to $pub \`
+    --amount 20000000000
+}
 
-# 6. Verify live RemitCredit v3 protocol configuration on Soroban Testnet
-stellar contract invoke \\
-  --id ${REMIT_CONTRACT_ID} \\
-  --source-account alice \\
-  --network testnet \\
-  -- get_protocol_config`;
+# ==============================================================================
+# 6. VERIFY BALANCES, LIVE POOL STATE & EXPORT SECRETS FOR FREIGHTER IMPORT
+# ==============================================================================
+stellar contract invoke --id $USDC_SAC_ID --source-account admin --network testnet --network-passphrase $PASSPHRASE -- balance --id $LP_PUB
+stellar contract invoke --id $USDC_SAC_ID --source-account admin --network testnet --network-passphrase $PASSPHRASE -- balance --id $B1_PUB
+stellar contract invoke --id $USDC_SAC_ID --source-account admin --network testnet --network-passphrase $PASSPHRASE -- balance --id $B2_PUB
+
+stellar contract invoke --id $REMIT_CONTRACT_ID --source-account admin --network testnet --network-passphrase $PASSPHRASE -- get_pool_state
+
+Write-Host "LP Secret : $(stellar keys show lp-wallet)"
+Write-Host "B1 Secret : $(stellar keys show b1-wallet)"
+Write-Host "B2 Secret : $(stellar keys show b2-wallet)"`;
 
   const lpYieldShareBps = Math.max(0, 10_000 - config.backstopFeeBps);
   const directSplitBps = Math.max(0, 10_000 - config.waterfallSplitBps);
@@ -478,7 +490,7 @@ stellar contract invoke \\
               DOC_01 // TERMINAL SETUP &amp; TEST USDC FUNDING
             </span>
             <DroppingHeading
-              lines={['Required Terminal Setup & Test USDC Minting Before Using']}
+              lines={['3-Wallet Testnet Provisioning, USDC Trustline & SAC Minting']}
               className="mt-1 text-xl font-black text-[#1d2a1e]"
             />
           </div>
@@ -506,34 +518,59 @@ stellar contract invoke \\
           <div className="space-y-3 lg:col-span-6">
             <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fffdf4] p-4">
               <div className="rc-sans text-xs font-black text-[#166534]">
-                01. Switch Freighter to Stellar Testnet
+                01. Generate 3 Testnet Role Wallets &amp; Fund XLM Gas
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[#344433]">
-                Open Freighter &rarr; Settings &rarr; Network and select{' '}
-                <strong className="text-[#1d2a1e]">Testnet</strong> (
-                <code className="rounded bg-[#eef5e9] px-1 font-mono text-[#166534]">
-                  Test SDF Network ; September 2015
-                </code>
-                ). Fund your account with Testnet XLM via Friendbot for gas (~0.0001 XLM/tx).
+                Provision three dedicated Stellar CLI identities:{' '}
+                <code className="rounded bg-[#eef5e9] px-1 font-mono text-[#166534]">lp-wallet</code>{' '}
+                (Liquidity Provider),{' '}
+                <code className="rounded bg-[#eef5e9] px-1 font-mono text-[#166534]">b1-wallet</code>{' '}
+                (Remittance Sender), and{' '}
+                <code className="rounded bg-[#eef5e9] px-1 font-mono text-[#166534]">b2-wallet</code>{' '}
+                (Recipient &amp; Borrower). Fund all three with Testnet XLM via Friendbot before
+                broadcasting trustlines.
               </p>
             </div>
 
             <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fffdf4] p-4">
               <div className="rc-sans text-xs font-black text-[#166534]">
-                02. Add USDC Trustline &amp; Invoke Contract to Fill Test USDC
+                02. Establish Classic USDC Trustline (Avoid Error #13)
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[#344433]">
-                Every newly connected wallet starts with <strong className="text-[#1d2a1e]">0.00 USDC</strong>.
-                Run the terminal commands on the right to add the USDC trustline and invoke{' '}
-                <code className="rounded bg-[#eef5e9] px-1 font-mono text-[#166534]">mint</code> on
-                the USDC SAC (<code className="font-mono">{shortenAddress(STELLAR_CONFIG.usdcSacId, 6, 6)}</code>)
-                to fill your wallet with Testnet USDC.
+                The RemitCredit USDC SAC (
+                <code className="font-mono">{shortenAddress(STELLAR_CONFIG.usdcSacId, 6, 6)}</code>)
+                wraps classic asset issuer{' '}
+                <code className="rounded bg-[#eef5e9] px-1 font-mono text-[#166534]">
+                  {shortenAddress(USDC_ISSUER_ADDRESS, 6, 6)}
+                </code>
+                . Each wallet must execute{' '}
+                <code className="rounded bg-[#eef5e9] px-1 font-mono text-[#166534]">
+                  stellar tx new change-trust
+                </code>{' '}
+                first; otherwise SAC <code className="font-mono">mint</code> or{' '}
+                <code className="font-mono">balance</code> calls fail with{' '}
+                <strong className="text-[#1d2a1e]">Error(Contract, #13) TrustLineMissing</strong>.
               </p>
             </div>
 
             <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fffdf4] p-4">
               <div className="rc-sans text-xs font-black text-[#8a5a17]">
-                03. Bind One-Time SEP-12 Identity Nullifier
+                03. Mint 2,000.00 USDC with SAC Issuer &apos;admin&apos; &amp; Import to Freighter
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-[#344433]">
+                Invoke <code className="rounded bg-[#eef5e9] px-1 font-mono text-[#166534]">mint</code>{' '}
+                signed by the SAC issuer identity (<code className="font-mono">--source-account admin</code>)
+                for <code className="font-mono">20000000000</code> stroops (2,000.00 USDC), verify{' '}
+                <code className="font-mono">get_pool_state</code> on{' '}
+                <code className="font-mono">{shortenAddress(REMIT_CONTRACT_ID, 6, 6)}</code>, and
+                import the printed <code className="font-mono">S...</code> secret keys into
+                Freighter on <strong className="text-[#1d2a1e]">Testnet</strong>.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fffdf4] p-4">
+              <div className="rc-sans text-xs font-black text-[#1d2a1e]">
+                04. Bind One-Time SEP-12 Identity Nullifier &amp; Enforce Role Isolation
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[#344433]">
                 Complete{' '}
@@ -545,19 +582,8 @@ stellar contract invoke \\
                   SEP-12 KYC
                 </button>{' '}
                 to bind a salted SHA-256 hash of your ID to your wallet (1 human = 1 credit vault).
-                Sending remittances, borrowing, and LP supply/withdrawals require KYC verification.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-dashed border-[#1d2a1e]/50 bg-[#fffdf4] p-4">
-              <div className="rc-sans text-xs font-black text-[#1d2a1e]">
-                04. Deploy / Verify Contract &amp; Choose Role
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#344433]">
-                Use steps 4–6 in the CLI block to build, optimize, deploy, and initialize contract{' '}
-                <code className="font-mono">{shortenAddress(REMIT_CONTRACT_ID, 6, 6)}</code>.
-                Wallets with active LP shares cannot borrow simultaneously, and borrowers with an
-                open loan cannot deposit into the LP vault until settled.
+                Wallets holding active LP shares cannot draw loans simultaneously, and borrowers
+                with an open loan cannot deposit into the LP vault until settled.
               </p>
             </div>
           </div>
@@ -568,7 +594,7 @@ stellar contract invoke \\
               <div className="flex items-center justify-between border-b border-[#f7f1de]/20 pb-2.5 font-mono text-xs">
                 <span className="inline-flex items-center gap-1.5 font-bold text-[#f3c969]">
                   <Terminal className="h-4 w-4 text-[#dff2d6]" />
-                  <span>STELLAR CLI // TRUSTLINE, MINT &amp; DEPLOY</span>
+                  <span>POWERSHELL CLI // 3-WALLET TRUSTLINE &amp; SAC MINT</span>
                 </span>
                 <button
                   type="button"
@@ -596,8 +622,8 @@ stellar contract invoke \\
             <div className="mt-3 rounded-lg border border-[#f7f1de]/20 bg-black/30 px-3 py-2 font-mono text-[10px] text-[#d9c98a]">
               NOTE: 1.00 USDC = 10,000,000 stroops (7 decimals).{' '}
               {address
-                ? `Snippet is pre-filled with your connected wallet (${shortenAddress(address, 5, 4)}).`
-                : 'Connect Freighter to auto-fill your wallet address in the mint command.'}
+                ? `Active Freighter wallet (${shortenAddress(address, 5, 4)}) detected.`
+                : 'Import the printed S... secrets into Freighter on Testnet after running.'}
             </div>
           </div>
         </div>
