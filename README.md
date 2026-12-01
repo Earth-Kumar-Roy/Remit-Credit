@@ -1,10 +1,9 @@
-
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=venom&height=300&color=0:020617,35:0f172a,70:0e7490,100:6366f1&text=RemitCredit&fontSize=92&fontColor=e0f2fe&fontAlignY=40&stroke=22d3ee&strokeWidth=2&animation=fadeIn&desc=Soroban%20v3%20%E2%80%A2%20Zero-Crypto-Collateral%20Remittance%20Credit&descSize=22&descAlignY=64&descColor=a5f3fc" alt="RemitCredit Banner" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=venom&height=300&color=0:020617,35:0f172a,70:0e7490,100:6366f1&text=RemitCredit&fontSize=92&fontColor=e0f2fe&fontAlignY=40&stroke=22d3ee&strokeWidth=2&animation=fadeIn&desc=Soroban%20v3%20%E2%80%A2%20Cash-Flow%20Credit%20Infrastructure%20Layer&descSize=22&descAlignY=64&descColor=a5f3fc" alt="RemitCredit Banner" width="100%"/>
 
 <a href="https://remit-credit-ghnu.vercel.app/">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=24&duration=3200&pause=900&color=22D3EE&center=true&vCenter=true&width=900&height=60&lines=Your+Remittance.+Your+Credit.+Your+Financial+Freedom.;0%25+Crypto+Collateral+%7C+50%25+LTV+on+Rolling+8-Inflow+Avg;ERC-4626+Vault+%2B+First-Loss+Backstop+Reserve;1+Human+%3D+1+Credit+Vault+(SEP-12+Nullifier)" alt="Typing SVG" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=24&duration=3200&pause=900&color=22D3EE&center=true&vCenter=true&width=900&height=60&lines=Verified+Cash+Flows.+Auditable+Credit.+Financial+Inclusion.;Establishing+Creditworthiness+Through+Verified+Behavior;ERC-4626+Liquidity+Vault+%2B+First-Loss+Backstop+Reserve;1+Human+%3D+1+Credit+Vault+(SEP-12+Nullifier)" alt="Typing SVG" />
 </a>
 
 <br/>
@@ -21,7 +20,7 @@
 <img src="https://img.shields.io/badge/SEP--12-KYC%20Nullifier-10b981?style=for-the-badge&labelColor=0f172a" alt="SEP-12"/>
 <img src="https://img.shields.io/badge/SEP--31-Cross--Border-818cf8?style=for-the-badge&labelColor=0f172a" alt="SEP-31"/>
 <img src="https://img.shields.io/badge/USDC-7--Decimal%20SAC-2775ca?style=for-the-badge&logo=circle&logoColor=white&labelColor=0f172a" alt="USDC"/>
-<img src="https://img.shields.io/badge/Collateral-0%25-ef4444?style=for-the-badge&labelColor=0f172a" alt="0% Collateral"/>
+<img src="https://img.shields.io/badge/Underwriting-50%25%20Rolling%20LTV-ef4444?style=for-the-badge&labelColor=0f172a" alt="50% LTV"/>
 
 <br/>
 
@@ -29,15 +28,16 @@
 <img src="https://img.shields.io/badge/Vite-Build-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite"/>
 <img src="https://img.shields.io/badge/TypeScript-Client-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript"/>
 <img src="https://img.shields.io/badge/FastAPI-Keeper-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI"/>
-<img src="https://img.shields.io/badge/Vercel-Serverless-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel"/>
+<img src="https://img.shields.io/badge/Google%20Apps%20Script-Bridge-4285f4?style=flat-square&logo=google&logoColor=white" alt="Google Apps Script"/>
 <img src="https://img.shields.io/badge/Google%20Sheets-Audit%20Ledger-34a853?style=flat-square&logo=googlesheets&logoColor=white" alt="Google Sheets"/>
+<img src="https://img.shields.io/badge/Vercel-Serverless-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel"/>
 <img src="https://img.shields.io/badge/Freighter-Wallet-111827?style=flat-square&logo=stellar&logoColor=white" alt="Freighter"/>
 
 <br/><br/>
 
 <blockquote>
-<h3>“Your Remittance. Your Credit. Your Financial Freedom.”</h3>
-<b>Zero-Crypto-Collateral Cross-Border Remittance Credit &amp; ERC-4626 Liquidity Protocol</b><br/>
+<h3>“Verified Cash Flows. Auditable Credit. Financial Inclusion.”</h3>
+<b>Financial Infrastructure Layer Converting Verified Cross-Border Remittances Into Accessible Credit</b><br/>
 on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
 </blockquote>
 
@@ -49,7 +49,9 @@ on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
 <div align="center">
 
 [**Overview**](#-brief-overview) &nbsp;•&nbsp;
-[**Important**](#-important) &nbsp;•&nbsp;
+[**Tech Stack**](#-complete-technology-stack) &nbsp;•&nbsp;
+[**SEP & Sheets Data**](#-sep-12--sep-31-standards--google-sheets-schema) &nbsp;•&nbsp;
+[**Web App Modules**](#-web-application-modules) &nbsp;•&nbsp;
 [**Problem → Solution**](#-uniqueness-problem--solution) &nbsp;•&nbsp;
 [**Workflow**](#-workflow) &nbsp;•&nbsp;
 [**Tiers & Fees**](#-credit-tiers--all-protocol-fees) &nbsp;•&nbsp;
@@ -85,7 +87,7 @@ on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
 
 ## 🌐 Brief Overview
 
-**RemitCredit** is a decentralized Real-World Asset (RWA) cash-flow underwriting and liquidity protocol built on **Stellar Soroban**. It converts recurring cross-border USDC remittance inflows into instant, **0% crypto-collateralized** microcredit lines for migrant families and micro-entrepreneurs, while safeguarding Liquidity Providers (LPs) through a self-funded **First-Loss Backstop Reserve**, **ERC-4626 pro-rata vault shares**, **SEP-12 Sybil-resistant identity nullifiers**, and an **atomic repayment waterfall**.
+**RemitCredit** is an open **financial infrastructure layer** built on **Stellar Soroban** that allows remittance-dependent households and micro-entrepreneurs to establish auditable creditworthiness through verified financial behavior. Rather than requiring locked crypto collateral or traditional bank credit scores, RemitCredit indexes **SEP-31** cross-border remittance velocity and cash-flow consistency (Coefficient of Variation) on-chain, underwriting accessible USDC credit lines while safeguarding Liquidity Providers (LPs) through a self-funded **First-Loss Backstop Reserve**, **ERC-4626 pro-rata vault shares**, **SEP-12 Sybil-resistant identity nullifiers**, and an **atomic repayment waterfall**.
 
 | | Detail |
 | :-- | :-- |
@@ -93,17 +95,82 @@ on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
 | 🌍 **Network** | Stellar Testnet (`Test SDF Network ; September 2015`) |
 | 💵 **Settlement Asset** | 7-Decimal USDC Stellar Asset Contract (`SAC`) |
 | 🦀 **Smart Contract** | Rust / Soroban SDK (`RemitCredit v3`) |
+| 🗄️ **Audit & Registry Store** | Google Sheets via Google Apps Script Serverless Bridge |
 | 📸 **Product Screenshots** | [View UI & App Screenshots](https://github.com/Earth-Kumar-Roy/Remit-Credit/tree/main/frontend/public/Product%20Screenshots) |
-
 
 ---
 
-## 🛡️ Important
+## 💻 Complete Technology Stack
+
+| Layer | Technologies | Role in Infrastructure |
+| :--- | :--- | :--- |
+| **Smart Contracts** | **Rust**, **Soroban SDK**, **Stellar Asset Contract (SAC)** | Deterministic cash-flow underwriting, ERC-4626 pro-rata LP vault accounting, atomic 40/60 remittance waterfall, and 6-strike default enforcement. |
+| **Frontend Client** | **React 18**, **Vite**, **TypeScript**, **Tailwind CSS** | High-speed single-page institutional console with interactive underwriting simulators, real-time RPC state polling, and wallet-scoped ledgers. |
+| **Wallet & SDK** | **Freighter API**, **`@stellar/stellar-sdk`**, **Generated TS Bindings** | Non-custodial XDR transaction construction, RPC simulation, and browser-based transaction signing on Stellar Testnet. |
+| **Serverless Keeper** | **Python 3.12**, **FastAPI**, **Uvicorn**, **Vercel Functions** | On-demand `/api/tick` event indexer, Coefficient of Variation (CoV) financial risk modeler, TTL keepalive runner, and overdue strike enforcer. |
+| **Persistence & Audit** | **Google Apps Script**, **Google Sheets** | Zero-SQLite cloud registry and immutable IST-timestamped ledger for SEP-12 KYC nullifier mappings, dual IN/OUT remittance streams, and CSV auditing. |
+
+---
+
+## 🔌 SEP-12 & SEP-31 Standards & Google Sheets Schema
+
+RemitCredit natively implements Stellar Ecosystem Proposals (**SEP-12** and **SEP-31**) paired with a serverless **Google Apps Script + Google Sheets** persistence bridge so regulated Anchors, liquidity providers, and auditors can verify compliance without exposing raw Personally Identifiable Information (PII) on-chain.
+
+### 🪪 SEP-12 Customer KYC & Identity Nullifier Data (`POST & GET /api/sep12/customer`)
+- **Off-Chain Attestation & Zero-PII Hashing:** When a user submits KYC metadata (`full_name`, `email`, `country_code`, `id_type`, `id_number`), the Anchor normalizes the government ID and computes a salted SHA-256 32-byte nullifier:
+  ```text
+  kyc_nullifier = SHA256(SEP12_KYC_SALT : country_code : id_type : normalized_id)
+  ```
+- **On-Chain Binding:** The Anchor signs and submits `register_kyc(wallet_address, kyc_nullifier)` to Soroban, enforcing **1 Human = 1 Credit Vault** and preventing multi-wallet Sybil farming.
+- **Google Sheets `Registrations` Tab Schema:**
+
+| Column | Field | Description |
+| :--- | :--- | :--- |
+| `wallet_address` | Stellar Public Key (`G...`) | Primary lookup key for Freighter wallet standing (`UNVERIFIED`, `VERIFIED`, `BANNED`). |
+| `kyc_nullifier` | 64-char Hex SHA-256 | Salted cryptographic hash matching the on-chain `KycNullifier` ledger entry. |
+| `full_name` / `email` | Off-chain Anchor Metadata | Stored strictly off-chain in the Anchor's permissioned registry. |
+| `country_code` / `id_type` | ISO-3166 & Document Type | e.g., `IN` / `US` / `PH` and `PASSPORT` / `NATIONAL_ID` / `TAX_ID`. |
+| `masked_id` | Redacted Identifier | Masked string (e.g., `XXXX-XXXX-4821`)—raw ID numbers are never persisted. |
+| `credit_tier` / `default_count` | Underwriting State | Mirrors live Soroban tier (`0`–`4`) and overdue strike count (`0`–`6`). |
+| `onchain_tx_hash` | Stellar Transaction Hash | Verifiable Stellar Expert proof of `register_kyc` execution. |
+| `registered_at_ist` | `DD-MM-YYYY HH:MM:SS IST` | Indian Standard Time audit timestamp. |
+
+### 🌍 SEP-31 Cross-Border Direct Payment Data (`POST /api/webhook/sep31` & `send_remittance`)
+- **Cross-Border Settlement Payload:** Supports international Anchor corridors (`sender_id`, `receiver_id`, `beneficiary_wallet`, `net_usdc_amount`, `corridor_ref`) with idempotent transaction deduplication.
+- **Google Sheets `Transactions` Tab Schema (Dual-Entry IST Audit Ledger):**
+  Every `RemittanceLogged` on-chain event is indexed by `keeper/src/jobs/event_indexer.py` into two wallet-scoped rows (`REMITTANCE_IN` for the recipient and `REMITTANCE_OUT` for the sender):
+
+| Column | Field | Description |
+| :--- | :--- | :--- |
+| `event_id` | `<tx_hash>:<index>:<role>` | Idempotent unique key preventing duplicate event ingestion. |
+| `wallet_address` | Counterparty Public Key | Scopes history strictly to the connected sender or recipient wallet. |
+| `event_type` | `REMITTANCE_IN` / `REMITTANCE_OUT` / `LOAN_*` / `LP_*` | Categorizes inbound wires, outbound transfers, credit draws, waterfall splits, and LP flows. |
+| `gross_usdc` / `net_usdc` / `fee_usdc` | 7-Decimal Normalized USDC | Exact breakdown of principal, 2.0% Backstop fee (capped at $15), and 40/60 waterfall splits. |
+| `tx_hash` & `ledger_seq` | Stellar Consensus Proof | Links directly to `https://stellar.expert/explorer/testnet/tx/<tx_hash>`. |
+| `timestamp_ist` | `DD-MM-YYYY HH:MM:SS IST` | Normalized IST audit timestamp for compliance reporting and CSV export. |
+
+---
+
+## 🖥️ Web Application Modules
+
+The React + TypeScript frontend (`frontend/src/pages/`) exposes 7 specialized operational views synchronized with Soroban RPC and the FastAPI Keeper:
+
+1. **Overview (`LandingPage.tsx`):** Institutional product showcase featuring an interactive 2-page live pool ledger, click-to-unpack atomic waterfall settlement crate, 3 cryptographic underwriting pillars, and an algorithmic credit capacity simulator.
+2. **Send Remittance (`SendRemittancePage.tsx`):** Exact-delivery SEP-31 cross-border settlement console (`≥ 100.00 USDC`) with live gross-debit quotation (`ceil(net * 10000 / 9800)`), Backstop fee preview, and integrated Anchor Corridor Simulator (`AnchorSimulator.tsx`).
+3. **Credit Vault (`BorrowerDashboardPage.tsx`):** Displays the borrower's rolling 8-inflow Credit Score Gauge (250–850 scale + Coefficient of Variation consistency grade), drawable credit limit (`50% LTV`), active loan maturity countdown, manual `repay()` controls, and 6-strike rehabilitation workflow.
+4. **Liquidity Pool (`LiquidityPoolPage.tsx`):** ERC-4626 pro-rata share vault interface (`≥ 100.00 USDC` deposit minimum) displaying total TVL, available idle liquidity, accrued `80%` fee yield, First-Loss Backstop reserve coverage metrics, and pro-rata share withdrawals.
+5. **Account History (`AccountHistoryPage.tsx`):** Privacy-scoped transaction ledger powered by Google Sheets + Soroban event indexing in IST (`DD-MM-YYYY HH:MM:SS IST`), complete with event filtering, Stellar Expert links, and one-click CSV export.
+6. **SEP-12 KYC (`KycVerificationPage.tsx`):** Identity attestation portal that generates the salted SHA-256 nullifier off-chain and binds the user's wallet on Soroban with instant in-memory session caching.
+7. **Protocol Status (`ProtocolStatusPage.tsx`):** Live governance constants, cohort default probability & backstop stress telemetry (`/api/risk/protocol`), Keeper sync status, and copyable Stellar CLI setup/minting commands.
+
+---
+
+## 🛡️ Important Guardrails
 
 > [!IMPORTANT]
 > Read these guardrails first. They define how the protocol protects borrowers, LPs, and identity.
 
-- 🔓 **Zero Crypto Collateral:** Borrowers never lock XLM or USDC upfront; credit limits are underwritten strictly from verified on-chain remittance cash flows (`50% LTV` on a rolling 8-inflow average).
+- 🔓 **Cash-Flow Underwriting (0% Crypto Collateral):** Borrowers never lock XLM or USDC upfront; credit limits are underwritten strictly from verified on-chain remittance cash flows (`50% LTV` on a rolling 8-inflow average).
 - 📏 **Minimum Transaction Guardrails:**
   - **Cross-Border Remittance (`send_remittance`):** Minimum **100.00 USDC** net delivery per wire.
   - **Liquidity Pool Supply (`deposit_liquidity`):** Minimum **100.00 USDC** per LP deposit.
@@ -128,7 +195,7 @@ on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
 | # | Mechanism | How It Works |
 | :-: | :-- | :-- |
 | **1** | **Cash-Flow Underwriting via Rolling 8-Inflow Windows** | RemitCredit tracks verified SEP-31 remittances on-chain and computes a sliding 8-transfer average at **50% Loan-to-Value (LTV)** across 4 progressive microcredit tiers. |
-| **2** | **Atomic 40/60 Repayment Waterfall** | Whenever an inbound remittance arrives for a borrower with an active loan, Soroban splits the settlement atomically, routing **40%** toward loan repayment and **60%** directly to the family wallet (or **100%** debt sweep if overdue). |
+| **2** | **Atomic 40/60 Repayment Waterfall** | Whenever an inbound remittance arrives for a borrower with an active loan, Soroban splits the settlement atomically, routing **40%** toward loan repayment and **60%** directly to the household wallet (or **100%** debt sweep if overdue). |
 | **3** | **Self-Funded First-Loss Backstop & Pro-Rata LP Protection** | A **2.0%** remittance fee (capped at **$15.00 USDC**) and **20%** of loan fees continuously capitalize an on-chain First-Loss Backstop Reserve that absorbs defaults before LP capital is touched. |
 
 ### 💎 What Makes RemitCredit Unique
@@ -138,7 +205,7 @@ on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
   gross = ceil(targetNet * 10,000 / 9,800)
   ```
 - 🚨 **6-Strike Overdue Guard & LP-First Rehabilitation:** Overdue loans accrue `+2.5%` per elapsed period up to 6 strikes before `slash_default` suspends the wallet and SEP-12 nullifier. Rehabilitating a suspended account (`debt + 50% penalty`) reimburses LPs **first** (principal + 100% of strike fees) before replenishing the Backstop.
-- 🤖 **Zero-Idle-Cost Serverless Keeper:** Driven on-demand via Vercel `/api/tick` whenever a user opens or interacts with the dApp, indexing Soroban events to Google Sheets, extending Persistent ledger TTLs, and enforcing overdue defaults without requiring an always-on VM.
+- 🤖 **Zero-Idle-Cost Serverless Keeper:** Driven on-demand via Vercel `/api/tick` whenever a user opens or interacts with the dApp (plus a daily `0 0 * * *` Vercel Hobby cron fallback), indexing Soroban events to Google Sheets, extending Persistent ledger TTLs, and enforcing overdue defaults without requiring an always-on VM.
 
 <img src="https://capsule-render.vercel.app/api?type=rect&height=3&color=gradient&customColorList=0,2,12,20,24" width="100%" alt="divider"/>
 
@@ -150,8 +217,8 @@ on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
 <td>
 
 ### 🪪 Wallet Connection & SEP-12 KYC Binding
-- User connects **Freighter** on Stellar Testnet and submits identity details off-chain to the Anchor (`/api/sep12/customer`).
-- The Anchor computes `SHA256(salt : country : id_type : normalized_id)` and invokes `register_kyc(beneficiary, nullifier)` on Soroban, binding 1 human to 1 credit vault.
+- User connects **Freighter** on Stellar Testnet; `useKycStatus` immediately queries `/api/sep12/customer` with in-memory session caching.
+- If unverified, the user submits identity details off-chain to the Anchor, which computes `SHA256(salt : country : id_type : normalized_id)`, logs the masked record to Google Sheets via Google Apps Script, and invokes `register_kyc(beneficiary, nullifier)` on Soroban.
 
 </td>
 </tr>
@@ -159,7 +226,7 @@ on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
 <td align="center"><h2>02</h2></td>
 <td>
 
-### 🌍 Cross-Border SEP-31 Remittance Corridor (`Min 100 USDC`)
+### 🌍 Cross-Border SEP-31 Settlement Rail (`Min 100 USDC`)
 - A sender enters a recipient address and target net payout (`≥ 100 USDC`).
 - `send_remittance()` atomically routes the **2.0%** Backstop fee (capped at `$15 USDC`), updates the recipient's rolling 8-inflow average and cycle streak, and executes the **40/60 waterfall** if a loan is active.
 
@@ -169,8 +236,8 @@ on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
 <td align="center"><h2>03</h2></td>
 <td>
 
-### 💳 Zero-Collateral Credit Draw (`borrow`)
-- Once a borrower completes `≥ 3` verified remittance cycles, they select a custom maturity (**2 minutes to 30 days**) and draw up to `min(8_inflow_avg * 50%, tier_cap, available_liquidity)` in instant USDC.
+### 💳 Cash-Flow Credit Draw (`borrow`)
+- Once a borrower completes `≥ 3` verified remittance cycles, they draw up to `min(8_inflow_avg * 50%, tier_cap, available_liquidity)` in instant USDC over a fixed 30-day maturity (`2,592,000s`).
 
 </td>
 </tr>
@@ -228,8 +295,8 @@ Credit Limit = min( Rolling 8-Inflow Average x 50% ,  Tier Hard Cap ,  Available
 | **Minimum LP Supply Deposit** | **100.00 USDC** | Enforced in Liquidity Vault deposit flow |
 | **Remittance Protocol Fee** | **2.00%** (`200 bps`) | Capped at **$15.00 USDC**; **100%** routed to First-Loss Backstop Reserve |
 | **Loan Origination Fee** | **2.50%** (`250 bps`) flat | **80.0%** to Liquidity Providers · **20.0%** to First-Loss Backstop Reserve |
-| **Loan Maturity Window** | **2 Mins – 30 Days** | Configurable per draw (`120s` to `2,592,000s`) |
-| **On-Time Repayment Waterfall** | **40.0% / 60.0%** | **40%** auto-repays active loan · **60%** forwarded directly to recipient |
+| **Loan Maturity Term** | **Fixed 30 Days** | Enforced on-chain (`2,592,000s`) |
+| **On-Time Repayment Waterfall** | **40.0% / 60.0%** | **40%** auto-repays active loan · **60%** forwarded directly to household |
 | **Overdue Repayment Waterfall** | **100.0% Sweep** | **100%** of incoming remittance sweeps overdue debt first |
 | **Overdue Strike Penalty** | **+2.50%** per period | Up to **6 strikes**; Strike 6 triggers `slash_default` & wallet/nullifier ban |
 | **Account Rehabilitation Cure** | **Debt + 50.0% Penalty** | Reimburses LPs **first** (principal + 100% strike fees), remainder to Backstop |
@@ -251,22 +318,22 @@ flowchart TD
 
     A([User Connects Freighter Wallet]):::userNode --> B{SEP-12 KYC Verified?}:::kycNode
     B -- No --> C[Anchor Hashes ID -> Salted SHA-256 Nullifier]:::kycNode
-    C --> D[Soroban register_kyc: 1 Human = 1 Vault]:::sorobanNode
+    C --> D[Soroban register_kyc + Google Sheets Log]:::sorobanNode
     D --> E[Verified Borrower / LP Account]:::kycNode
     B -- Yes --> E
 
-    E --> F[SEP-31 Cross-Border Remittance >= 100 USDC]:::remitNode
+    E --> F[SEP-31 Cross-Border Settlement >= 100 USDC]:::remitNode
     F --> G[Soroban send_remittance Atomic Router]:::sorobanNode
     G --> H[2% Fee up to $15 -> First-Loss Backstop]:::lpNode
-    G --> I[Update Rolling 8-Inflow Avg & Cycle Streak]:::sorobanNode
+    G --> I[Update Rolling 8-Inflow Avg & CoV Score]:::sorobanNode
     G --> J{Active Loan on Recipient?}:::sorobanNode
 
-    J -- No Loan --> K[100% Net USDC Delivered to Recipient]:::splitGood
-    J -- Active On-Time --> L[40% Auto-Repays Loan / 60% Direct to Recipient]:::splitGood
+    J -- No Loan --> K[100% Net USDC Delivered to Household]:::splitGood
+    J -- Active On-Time --> L[40% Auto-Repays Loan / 60% Direct to Household]:::splitGood
     J -- Active Overdue --> M[100% Sweep Settles Overdue Debt]:::splitWarn
 
     I --> N{Cycles >= 3 & No LP Shares?}:::sorobanNode
-    N -- Eligible --> O[Draw Instant 0%-Collateral USDC Loan]:::sorobanNode
+    N -- Eligible --> O[Draw Cash-Flow Underwritten USDC Credit]:::sorobanNode
     O --> P[LP Vault Disburses Principal; 80/20 Fee Split]:::lpNode
 
     P --> Q{Settled Before due_at?}:::sorobanNode
@@ -286,7 +353,7 @@ flowchart TD
 | 1. ONBOARDING & SYBIL SHIELD (SEP-12)                                             |
 |    [Freighter Wallet] ---> [Anchor Off-Chain ID Check] ---> [Salted SHA-256]      |
 |                                                                  |                |
-|                                     [Soroban register_kyc(wallet, nullifier)]     |
+|               [Soroban register_kyc(wallet, nullifier)] + [Google Sheets Registry]|
 +------------------------------------------------------------------|----------------+
                                                                    v
 +-----------------------------------------------------------------------------------+
@@ -297,14 +364,14 @@ flowchart TD
 |            |                            |                            |            |
 |            v                            v                            v            |
 |    [2% Fee (Cap $15)]         [Rolling 8-Inflow Avg]       [Active Loan Check]    |
-|    -> Backstop Reserve        -> Unlocks Tiers 1-4         -> On-Time: 40% / 60%  |
+|    -> Backstop Reserve        -> CoV Consistency & Tiers   -> On-Time: 40% / 60%  |
 |                                                            -> Overdue: 100% Sweep |
 +------------------------------------------------------------------|----------------+
                                                                    v
 +-----------------------------------------------------------------------------------+
-| 3. ZERO-COLLATERAL CREDIT & PRO-RATA LP VAULT (ERC-4626)                          |
+| 3. CASH-FLOW CREDIT & PRO-RATA LP VAULT (ERC-4626)                                |
 |    [LP Deposits >= 100 USDC] ---> [Pro-Rata Vault Shares] <--- [Borrower Draws]   |
-|                                         |                      (50% LTV, 0% Coll) |
+|                                         |                      (50% Rolling LTV)  |
 |                                         v                                         |
 |                     [2.5% Loan Fee: 80% LP Yield / 20% Backstop]                  |
 +------------------------------------------------------------------|----------------+
@@ -329,6 +396,7 @@ flowchart TD
 +-----------------------------------------------------------------------------------+
 |                        CLIENT LAYER (React 18 + Vite + TS)                        |
 |  - Freighter Wallet Signing (@stellar/stellar-sdk)                                |
+|  - Instant In-Memory SEP-12 KYC Lookup on Connect/Reload                          |
 |  - Active-Tab Heartbeat: Triggers POST /api/tick on mount & every 20s             |
 |  - Wallet-Scoped Views: Overview, Remit, Credit Vault, LP Pool, History, KYC      |
 +-----------------------------------------+-----------------------------------------+
@@ -342,13 +410,13 @@ flowchart TD
 |  - /api/tick: Full sweep (events, TTLs, |   |  - USDC Stellar Asset Contract (SAC)|
 |    overdue strikes, 6-strike bans)      |   |  - Persistent Ledger Storage (TTL)  |
 |  - /api/sep12/customer: Nullifier bind  |   +------------------+------------------+
-|  - /api/history & /api/feed             |                      |
-+--------------------+--------------------+                      | GetEvents / Tx
+|  - /api/risk/*: CoV & Stress Telemetry  |                      | GetEvents / Tx
++--------------------+--------------------+                      |
                      |                                           |
                      +--------------------+----------------------+
                                           v
 +-----------------------------------------------------------------------------------+
-|                   AUDIT & REGISTRY PERSISTENCE (Google Sheets)                    |
+|             AUDIT & REGISTRY PERSISTENCE (Google Apps Script + Sheets)            |
 |  - Google Apps Script Web App Bridge (keeper/src/db.py)                           |
 |  - Registrations Tab: Wallet <-> Salted SHA-256 Nullifier, Tier, Status           |
 |  - Transactions Tab: IST-indexed ledger events (REMITTANCE_IN & REMITTANCE_OUT)   |
@@ -365,7 +433,7 @@ The on-chain protocol is implemented in Rust using the **Soroban SDK** under `co
 | :-- | :-- |
 | 🧠 **`lib.rs`** | Core contract entrypoints (`initialize`, `register_kyc`, `send_remittance`, `borrow`, `repay`, `deposit_liquidity`, `withdraw_liquidity`, `slash_default`, `rehabilitate`, `extend_borrower_ttl`, and view queries). |
 | 📊 **`scoring.rs`** | Computes the sliding 8-remittance average (`recent_inflows`), enforces the 50% rolling LTV formula, and evaluates progressive Tier 1–4 thresholds. |
-| 🌊 **`waterfall.rs`** | Executes atomic inbound remittance splits (`40%` loan repayment / `60%` direct recipient payout on-time; `100%` overdue debt sweep) and distributes `80% / 20%` fee yields between LPs and the First-Loss Backstop. |
+| 🌊 **`waterfall.rs`** | Executes atomic inbound remittance splits (`40%` loan repayment / `60%` direct household payout on-time; `100%` overdue debt sweep) and distributes `80% / 20%` fee yields between LPs and the First-Loss Backstop. |
 | 🗄️ **`storage.rs` & `types.rs`** | Manages Instance and Persistent ledger keys (`BorrowerProfile`, `ActiveLoan`, `PoolStats`, `ProtocolConfig`, `LpPosition`, `KycNullifier`) with 60-day TTL extensions. |
 | 📡 **`events.rs` & `errors.rs`** | Emits structured Soroban topics (`KycVerified`, `RemittanceLogged`, `RemitFeeCollected`, `LoanDisbursed`, `WaterfallRepaid`, `DirectRepaid`, `OverdueStrikeAdded`, `LoanDefaulted`, `AccountRehabilitated`, `LiquidityUpdated`) and deterministic contract error codes (`#1`–`#18`). |
 | 🧪 **`test.rs`** | Comprehensive Soroban unit and integration test suite covering KYC Sybil guards, waterfall splits, ERC-4626 LP share math, 6-strike defaults, and LP-first rehabilitation. |
@@ -375,6 +443,7 @@ The on-chain protocol is implemented in Rust using the **Soroban SDK** under `co
 ## 📚 More Info
 
 - 🧰 **Generated TypeScript Client (`packages/remit-credit-client`):** Auto-generated Soroban contract bindings for type-safe RPC simulation and XDR construction.
+- 📐 **Financial Risk Modeling Engine (`keeper/src/risk_model.py`):** Evaluates borrower inflow volatility via Coefficient of Variation ($\text{CoV} = \sigma / \mu$), assigns consistency grades (`A+` through `C`), and tracks global pool stress adequacy.
 - 🕐 **Indian Standard Time (IST) Audit Trail:** All indexed events and frontend ledger timestamps normalize UTC ledger close times into `DD-MM-YYYY HH:MM:SS IST` with one-click CSV export and Stellar Expert transaction links.
 - 🔁 **Dual Outgoing & Incoming Remittance Indexing:** Every `RemittanceLogged` event writes both a `REMITTANCE_IN` record for the beneficiary and a `REMITTANCE_OUT` record for the sender so both counterparties see complete audit histories.
 
@@ -404,7 +473,6 @@ Remit-Credit/
 ├── frontend/
 │   ├── public/                          # Static assets & Logo.png
 │   ├── src/
-│   │   ├── assets/
 │   │   ├── components/
 │   │   │   ├── borrower/
 │   │   │   │   ├── BorrowModal.tsx
@@ -456,13 +524,14 @@ Remit-Credit/
 ├── keeper/
 │   ├── src/
 │   │   ├── api/
-│   │   │   └── routes.py                # REST endpoints (/health, /sync, /sep12, /history, /feed)
+│   │   │   └── routes.py                # REST endpoints (/health, /sync, /sep12, /history, /feed, /risk)
 │   │   ├── jobs/
 │   │   │   ├── anchor_router.py         # Idempotent SEP-31 wire router
 │   │   │   ├── event_indexer.py         # Soroban event decoder & dual IN/OUT sheet logger
 │   │   │   └── ttl_keeper.py            # TTL keepalive & 6-strike overdue default enforcer
 │   │   ├── config.py
 │   │   ├── db.py                        # Google Apps Script REST bridge & history backfill
+│   │   ├── risk_model.py                # CoV cash-flow consistency & stress modeling engine
 │   │   └── stellar_client.py            # Stellar SDK RPC & Horizon client
 │   ├── tests/
 │   │   └── test_keeper_flow.py
@@ -474,7 +543,7 @@ Remit-Credit/
 ├── package.json
 ├── requirements.txt                     # Root Python dependencies for Vercel Serverless runtime
 ├── rust-toolchain.toml
-└── vercel.json                          # Vercel build config, 60s function limit & /api rewrites
+└── vercel.json                          # Vercel build config, daily cron & /api rewrites
 ```
 
 </details>
@@ -486,7 +555,7 @@ Remit-Credit/
 | Item | Value |
 | :-- | :-- |
 | 🌐 **Live Application URL** | [https://remit-credit-ghnu.vercel.app/](https://remit-credit-ghnu.vercel.app/) |
-| ▲ **Frontend & Serverless Hosting** | Vercel (`vercel.json` builds `frontend/dist` and mounts `api/index.py` at `/api/*`) |
+| ▲ **Frontend & Serverless Hosting** | Vercel (`vercel.json` builds `frontend/dist`, mounts `api/index.py` at `/api/*`, and runs daily fallback cron `0 0 * * *`) |
 | ⭐ **Stellar Network** | Testnet (`Test SDF Network ; September 2015`) |
 | 📜 **RemitCredit v3 Contract ID** | `CCPRKASCF2M3SQ5XKK323KF4WKJ32IHIDAM6D75D5EMH6S6JM7KKT46P` |
 | 💵 **USDC SAC Token ID** | `CDUIQMEIO3VBVUPJUCI47XRJGNW5D2LX5PJJML23DUALE3B4AC5UZTRK` |
@@ -538,7 +607,7 @@ stellar contract invoke `
   --tier_2_cap 1000000000 `
   --tier_3_cap 2000000000 `
   --tier_4_cap 4000000000 `
-  --loan_duration_secs 180
+  --loan_duration_secs 2592000
 ```
 
 ### 2️⃣ Whitelist the Anchor
@@ -573,7 +642,7 @@ USDC uses 7 decimals, so `10,000,000` stroops = `1.00 USDC`.
 | `--tier_2_cap` | `1000000000` | Tier 2 cap: **$100.00 USDC** |
 | `--tier_3_cap` | `2000000000` | Tier 3 cap: **$200.00 USDC** |
 | `--tier_4_cap` | `4000000000` | Tier 4 cap: **$400.00 USDC** |
-| `--loan_duration_secs` | `180` | Default loan duration of **3 minutes** |
+| `--loan_duration_secs` | `2592000` | Fixed **30-day** credit tenor (`2,592,000` seconds) |
 
 ---
 
@@ -607,10 +676,10 @@ USDC uses 7 decimals, so `10,000,000` stroops = `1.00 USDC`.
 
 ### 💫 Thank You
 
-Thank you for exploring **RemitCredit**, empowering global families and micro-entrepreneurs to turn everyday cross-border remittances into verifiable financial freedom.
+Thank you for exploring **RemitCredit**, building open financial infrastructure that transforms verified cross-border cash flows into auditable creditworthiness and financial inclusion.
 
 <a href="https://remit-credit-ghnu.vercel.app/"><img src="https://img.shields.io/badge/%E2%9C%A6%20TRY%20REMITCREDIT%20NOW-22d3ee?style=for-the-badge&logoColor=white&labelColor=0f172a" alt="Try Now"/></a>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&height=180&color=0:6366f1,50:0e7490,100:020617&section=footer&reversal=true&text=Your%20Remittance.%20Your%20Credit.&fontSize=28&fontColor=e0f2fe&fontAlignY=30&animation=twinkling" alt="Footer" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&height=180&color=0:6366f1,50:0e7490,100:020617&section=footer&reversal=true&text=Verified%20Cash%20Flows.%20Auditable%20Credit.&fontSize=28&fontColor=e0f2fe&fontAlignY=30&animation=twinkling" alt="Footer" width="100%"/>
 
 </div>
