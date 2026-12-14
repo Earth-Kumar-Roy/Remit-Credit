@@ -10,7 +10,14 @@ import {
 import { STELLAR_CONFIG } from '@/config/stellar';
 
 export type ActiveRole = 'borrower' | 'lp';
-export type AppPage = 'landing' | 'remit' | 'dashboard' | 'pool' | 'history' | 'kyc' | 'status';
+export type AppPage =
+  | 'landing'
+  | 'remit'
+  | 'dashboard'
+  | 'pool'
+  | 'history'
+  | 'kyc'
+  | 'status';
 
 interface WalletContextValue {
   address: string | null;
@@ -108,7 +115,6 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (access.address) {
         setAddress(access.address);
         evaluateNetworkDetails(netDetails);
-        setActivePage((prev) => (prev === 'landing' ? 'dashboard' : prev));
       }
     } finally {
       setIsConnecting(false);

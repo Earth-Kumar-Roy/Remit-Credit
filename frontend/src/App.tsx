@@ -1,3 +1,4 @@
+
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { STELLAR_CONFIG } from '@/config/stellar';
 import { WalletProvider, useWallet } from '@/context/WalletContext';
@@ -101,7 +102,6 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f2e7b8] text-[#1d2a1e] font-serif antialiased selection:bg-[#166534]/20 selection:text-[#166534]">
-            
       <Navbar
         usdcBalance={usdcBalance}
         kycStatus={kycStatus}
@@ -127,6 +127,7 @@ const AppContent: React.FC = () => {
             poolStats={poolStats}
             config={config}
             kycStatus={kycStatus}
+            onRefreshAll={handleFullSync}
           />
         )}
 

@@ -20,11 +20,13 @@ import { useWallet } from '@/context/WalletContext';
 import { PoolStatsData, ProtocolConfigData } from '@/hooks/useBorrowerProfile';
 import { KycStanding } from '@/hooks/useKycStatus';
 import { formatBps, formatUsdc } from '@/utils/stroops';
+import { MintingModal } from '@/components/faucet/minting';
 
 interface LandingPageProps {
   poolStats: PoolStatsData;
   config: ProtocolConfigData;
   kycStatus: KycStanding;
+  onRefreshAll?: () => Promise<void> | void;
 }
 
 interface DroppingHeadingProps {
@@ -90,7 +92,12 @@ const DroppingHeading: React.FC<DroppingHeadingProps> = ({
   );
 };
 
-export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kycStatus }) => {
+export const LandingPage: React.FC<LandingPageProps> = ({
+  poolStats,
+  config,
+  kycStatus,
+  onRefreshAll,
+}) => {
   const { address, isConnecting, connect, setActivePage } = useWallet();
   const [simMonthlyInflow, setSimMonthlyInflow] = useState(400);
   const [simCycles, setSimCycles] = useState(6);
@@ -166,6 +173,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ poolStats, config, kyc
 
   return (
     <div className="rc-human space-y-14 pb-14 text-[#1d2a1e]">
+      <MintingModal onRefreshAll={onRefreshAll} />
+
       <style>{`
         .rc-human{font-family: Georgia,'Times New Roman',serif}
         .rc-sans{font-family: ui-sans-serif,system-ui,sans-serif}

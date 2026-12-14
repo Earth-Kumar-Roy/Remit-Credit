@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import * as StellarSdk from '@stellar/stellar-sdk';
 import {
   Activity,
   BookOpen,
   Check,
   CheckCircle2,
+  Coins,
   Copy,
   Cpu,
   Database,
@@ -45,6 +47,15 @@ interface GlobalRiskTelemetry {
   baseline_default_probability?: number;
   backstop_stress_ratio?: number;
   status?: string;
+}
+
+interface FaucetPoolTelemetry {
+  configured: boolean;
+  sourceAddress: string | null;
+  usdcBalance: string;
+  xlmBalance: string;
+  hasTrustline: boolean;
+  error?: string;
 }
 
 interface DroppingHeadingProps {
@@ -106,6 +117,21 @@ const DroppingHeading: React.FC<DroppingHeadingProps> = ({
 
 const REMIT_CONTRACT_ID = 'CCPRKASCF2M3SQ5XKK323KF4WKJ32IHIDAM6D75D5EMH6S6JM7KKT46P';
 const USDC_ISSUER_ADDRESS = 'GBDDZTMZ34KYWVULUZOOR4FSDBHWUEPV3TIPO5FQ4HRRBE75UWB3AVUQ';
+const HORIZON_TESTNET_URL = 'https://horizon-testnet.stellar.org';
+const ENV_FAUCET_SECRET = String(import.meta.env.VITE_FAUCET_SOURCE_SECRET || '').trim();
+
+function isCreditBalance(
+  bal: unknown
+): bal is { asset_type: string; asset_code: string; asset_issuer: string; balance: string } {
+  if (!bal || typeof bal !== 'object') return false;
+  const record = bal as Record<string, unknown>;
+  return (
+    record.asset_type !== 'native' &&
+    typeof record.asset_code === 'string' &&
+    typeof record.asset_issuer === 'string' &&
+    typeof record.balance === 'string'
+  );
+}
 
 export const ProtocolStatusPage: React.FC<ProtocolStatusPageProps> = ({
   poolStats,
@@ -115,6 +141,13 @@ export const ProtocolStatusPage: React.FC<ProtocolStatusPageProps> = ({
   const { address, isConnecting, connect, setActivePage } = useWallet();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [riskTelemetry, setRiskTelemetry] = useState<GlobalRiskTelemetry | null>(null);
+  const [faucetTelemetry, setFaucetTelemetry] = useState<FaucetPoolTelemetry>({
+    configured: Boolean(ENV_FAUCET_SECRET),
+    sourceAddress: null,
+    usdcBalance: '0.00',
+    xlmBalance: '0.00',
+    hasTrustline: false,
+  });
 
   useEffect(() => {
     if (!keeperOnline) return;
@@ -129,6 +162,64 @@ export const ProtocolStatusPage: React.FC<ProtocolStatusPageProps> = ({
       cancelled = true;
     };
   }, [keeperOnline]);
+
+  const loadFaucetTelemetry = useCallback(async () => {
+    if (!ENV_FAUCET_SECRET) {
+      setFaucetTelemetry({
+        configured: false,
+        sourceAddress: null,
+        usdcBalance: '0.00',
+        xlmBalance: '0.00',
+        hasTrustline: false,
+      });
+      return;
+    }
+
+    try {
+      const kp = StellarSdk.Keypair.fromSecret(ENV_FAUCET_SECRET);
+      const sourcePub = kp.publicKey();
+      const horizon = new StellarSdk.Horizon.Server(HORIZON_TESTNET_URL);
+      const acct = await horizon.accounts().accountId(sourcePub).call();
+
+      let xlm = '0.00';
+      let usdc = '0.00';
+      let hasTrust = false;
+
+      for (const bal of acct.balances) {
+        if (bal.asset_type === 'native') {
+          xlm = bal.balance;
+        } else if (
+          isCreditBalance(bal) &&
+          bal.asset_code === 'USDC' &&
+          bal.asset_issuer === USDC_ISSUER_ADDRESS
+        ) {
+          hasTrust = true;
+          usdc = bal.balance;
+        }
+      }
+
+      setFaucetTelemetry({
+        configured: true,
+        sourceAddress: sourcePub,
+        usdcBalance: usdc,
+        xlmBalance: xlm,
+        hasTrustline: hasTrust,
+      });
+    } catch (err: unknown) {
+      setFaucetTelemetry({
+        configured: true,
+        sourceAddress: null,
+        usdcBalance: '0.00',
+        xlmBalance: '0.00',
+        hasTrustline: false,
+        error: err instanceof Error ? err.message : 'Unable to load faucet wallet telemetry.',
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    loadFaucetTelemetry();
+  }, [loadFaucetTelemetry]);
 
   const handleCopy = (key: string, text: string) => {
     navigator.clipboard.writeText(text);
@@ -482,15 +573,15 @@ Write-Host "B2 Secret : $(stellar keys show b2-wallet)"`;
         </div>
       </section>
 
-      {/* SECTION 01: WALLET SETUP, TERMINAL COMMANDS & TEST USDC MINTING */}
+      {/* SECTION 01: WALLET SETUP, TESTNET FAUCET & TERMINAL COMMANDS */}
       <section className="rc-paper rounded-[24px] border-2 border-[#1d2a1e] p-6 shadow-[6px_6px_0_#1d2a1e] sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-dashed border-[#1d2a1e]/30 pb-4">
           <div>
             <span className="rc-sans text-[10px] font-black uppercase tracking-widest text-[#8a5a17]">
-              DOC_01 // TERMINAL SETUP &amp; TEST USDC FUNDING
+              DOC_01 // TERMINAL SETUP, FAUCET &amp; TEST USDC FUNDING
             </span>
             <DroppingHeading
-              lines={['3-Wallet Testnet Provisioning, USDC Trustline & SAC Minting']}
+              lines={['3-Wallet Testnet Provisioning, Landing Faucet & SAC Minting']}
               className="mt-1 text-xl font-black text-[#1d2a1e]"
             />
           </div>
@@ -510,6 +601,70 @@ Write-Host "B2 Secret : $(stellar keys show b2-wallet)"`;
               <CheckCircle2 className="h-4 w-4" />
               <span>WALLET CONNECTED: {shortenAddress(address, 6, 6)}</span>
             </span>
+          )}
+        </div>
+
+        {/* Landing Faucet Telemetry Strip */}
+        <div className="mt-5 rounded-2xl border-2 border-[#1d2a1e] bg-[#eef5e9] p-4 shadow-[4px_4px_0_#1d2a1e]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Coins className="h-4 w-4 text-[#166534]" />
+              <span className="rc-sans text-xs font-black uppercase tracking-wider text-[#166534]">
+                LANDING PAGE TESTNET FAUCET (2,000 USDC DISBURSAL · &lt; 500 USDC ALERT · &gt; 2,000 USDC SKIP)
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActivePage('landing')}
+              className="rc-sans inline-flex items-center gap-1.5 rounded-full border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-1 text-[11px] font-black uppercase text-[#166534] shadow-[2px_2px_0_#1d2a1e] transition hover:-translate-y-0.5"
+            >
+              <span>Open Landing Faucet</span>
+              <ExternalLink className="h-3 w-3" />
+            </button>
+          </div>
+
+          <div className="mt-3 grid grid-cols-1 gap-3 font-mono text-xs sm:grid-cols-3">
+            <div className="rounded-xl border border-[#1d2a1e]/30 bg-[#fffdf4] p-3">
+              <div className="text-[10px] font-bold uppercase text-[#5a6a5a]">
+                Faucet Source Key 
+              </div>
+              <div className="mt-1 font-black text-[#1d2a1e]">
+                {faucetTelemetry.sourceAddress
+                  ? shortenAddress(faucetTelemetry.sourceAddress, 8, 8)
+                  : faucetTelemetry.configured
+                  ? 'INVALID / UNLOADED KEY'
+                  : 'NOT SET IN .ENV'}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#1d2a1e]/30 bg-[#fffdf4] p-3">
+              <div className="text-[10px] font-bold uppercase text-[#5a6a5a]">
+                Faucet USDC Reserve
+              </div>
+              <div className="mt-1 font-black text-[#166534]">
+                {parseFloat(faucetTelemetry.usdcBalance || '0').toLocaleString('en-US', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}{' '}
+                USDC
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#1d2a1e]/30 bg-[#fffdf4] p-3">
+              <div className="text-[10px] font-bold uppercase text-[#5a6a5a]">
+                Faucet XLM Gas &amp; Trustline
+              </div>
+              <div className="mt-1 font-black text-[#1d2a1e]">
+                {parseFloat(faucetTelemetry.xlmBalance || '0').toFixed(2)} XLM ·{' '}
+                {faucetTelemetry.hasTrustline ? 'TRUSTLINE ACTIVE' : 'NO TRUSTLINE'}
+              </div>
+            </div>
+          </div>
+
+          {faucetTelemetry.error && (
+            <p className="mt-2 font-mono text-[11px] font-bold text-rose-800">
+              {faucetTelemetry.error}
+            </p>
           )}
         </div>
 
