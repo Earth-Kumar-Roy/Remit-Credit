@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { STELLAR_CONFIG } from '@/config/stellar';
 import { useWallet } from '@/context/WalletContext';
+import { validateUnmaskedIdNumber } from '@/utils/kycOcrFace';
 
 export type KycStanding = 'UNVERIFIED' | 'VERIFIED' | 'BANNED';
 
@@ -18,6 +19,7 @@ export interface KycCustomerRecord {
   onchain_tx_hash: string;
   registered_at_ist: string;
   updated_at_ist: string;
+  face_descriptor_128d?: number[] | null;
 }
 
 export interface KycRegistrationInput {
@@ -26,6 +28,9 @@ export interface KycRegistrationInput {
   country_code: string;
   id_type: string;
   id_number: string;
+  id_face_descriptor_128d?: number[];
+  camera_face_descriptor_128d?: number[];
+  id_card_ocr_verified?: boolean;
 }
 
 interface CachedKycEntry {
@@ -132,6 +137,23 @@ export function useKycStatus() {
         throw new Error('Connect your Freighter wallet before completing SEP-12 KYC.');
       }
 
+      const normalizedIdType = input.id_type.trim().toUpperCase();
+      const idCheck = validateUnmaskedIdNumber(normalizedIdType, input.id_number);
+      if (!idCheck.valid) {
+        throw new Error(idCheck.reason || 'Provide a valid unmasked government ID number.');
+      }
+
+      if (
+        !Array.isArray(input.id_face_descriptor_128d) ||
+        input.id_face_descriptor_128d.length !== 128 ||
+        !Array.isArray(input.camera_face_descriptor_128d) ||
+        input.camera_face_descriptor_128d.length !== 128
+      ) {
+        throw new Error(
+          'ID card face and live camera 128-D face descriptors are required before submitting KYC.'
+        );
+      }
+
       setIsLoading(true);
       setError(null);
       try {
@@ -143,8 +165,11 @@ export function useKycStatus() {
             full_name: input.full_name.trim(),
             email: input.email.trim(),
             country_code: input.country_code.trim().toUpperCase(),
-            id_type: input.id_type.trim().toUpperCase(),
-            id_number: input.id_number.trim(),
+            id_type: normalizedIdType,
+            id_number: idCheck.normalizedId,
+            id_face_descriptor_128d: input.id_face_descriptor_128d,
+            camera_face_descriptor_128d: input.camera_face_descriptor_128d,
+            id_card_ocr_verified: Boolean(input.id_card_ocr_verified),
           }),
         });
 
