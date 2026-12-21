@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import * as faceapi from '@vladmandic/face-api';
+import * as cocoSsd from '@tensorflow-models/coco-ssd';
 import {
   AlertCircle,
   Ban,
+  Camera,
   Check,
   CheckCircle2,
   Copy,
@@ -10,12 +13,19 @@ import {
   Loader2,
   Lock,
   ShieldCheck,
+  Upload,
   UserCheck,
   Wallet,
 } from 'lucide-react';
+import { LivenessCameraModal } from '@/components/kyc/LivenessCameraModal';
 import { getExplorerTxUrl } from '@/config/stellar';
 import { useWallet } from '@/context/WalletContext';
 import { KycCustomerRecord, KycRegistrationInput, KycStanding } from '@/hooks/useKycStatus';
+import {
+  computeEuclideanDistance,
+  validateUnmaskedIdNumber,
+  verifyIdCardOcrAndFace,
+} from '@/utils/kycOcrFace';
 import { shortenAddress } from '@/utils/stroops';
 
 interface KycVerificationPageProps {
@@ -32,6 +42,61 @@ interface DroppingHeadingProps {
   className?: string;
   wordClassName?: string;
   as?: 'h1' | 'h2' | 'h3';
+}
+
+const MODELS_URL = '/models';
+const ID_TO_CAMERA_MAX_DISTANCE = 0.5;
+const MODEL_LOAD_TIMEOUT_MS = 30_000;
+
+let faceModelsPromise: Promise<void> | null = null;
+let cocoModelPromise: Promise<cocoSsd.ObjectDetection> | null = null;
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      reject(new Error(`${label} timed out after ${Math.round(timeoutMs / 1000)}s.`));
+    }, timeoutMs);
+
+    promise
+      .then((val) => {
+        window.clearTimeout(timer);
+        resolve(val);
+      })
+      .catch((err) => {
+        window.clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
+async function ensureFaceAndCocoModelsLoaded(timeoutMs = MODEL_LOAD_TIMEOUT_MS): Promise<void> {
+  if (!faceModelsPromise) {
+    faceModelsPromise = (async () => {
+      await Promise.all([
+        faceapi.nets.ssdMobilenetv1.loadFromUri(MODELS_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MODELS_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(MODELS_URL),
+      ]);
+    })().catch((err) => {
+      faceModelsPromise = null;
+      throw err;
+    });
+  }
+
+  if (!cocoModelPromise) {
+    cocoModelPromise = cocoSsd
+      .load({ base: 'lite_mobilenet_v2' })
+      .catch((err) => {
+        cocoModelPromise = null;
+        throw err;
+      });
+  }
+
+  await withTimeout(
+    Promise.all([faceModelsPromise, cocoModelPromise]).then(() => undefined),
+    timeoutMs,
+    'Face & object detection model loading'
+  );
 }
 
 const DroppingHeading: React.FC<DroppingHeadingProps> = ({
@@ -94,14 +159,66 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
 }) => {
   const { address, isConnecting, connect, setActivePage } = useWallet();
 
+  // For unverified users: gate fields behind "Will do KYC now" + 30s model pre-load
+  const [kycStarted, setKycStarted] = useState(false);
+  const [isLoadingModels, setIsLoadingModels] = useState(false);
+  const [modelsReady, setModelsReady] = useState(false);
+
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [countryCode, setCountryCode] = useState('IN');
-  const [idType, setIdType] = useState('AADHAAR');
+  const [idType, setIdType] = useState('NATIONAL_ID');
   const [idNumber, setIdNumber] = useState('');
+
+  const [idImagePreview, setIdImagePreview] = useState<string | null>(null);
+  const [idDescriptor, setIdDescriptor] = useState<number[] | null>(null);
+  const [idOcrVerified, setIdOcrVerified] = useState(false);
+  const [usedCroppedPortrait, setUsedCroppedPortrait] = useState(false);
+  const [isScanningId, setIsScanningId] = useState(false);
+
+  const [isLivenessModalOpen, setIsLivenessModalOpen] = useState(false);
+  const [cameraDescriptor, setCameraDescriptor] = useState<number[] | null>(null);
+  const [idToCameraDistance, setIdToCameraDistance] = useState<number | null>(null);
+
+  const idImageRef = useRef<HTMLImageElement | null>(null);
+
   const [formError, setFormError] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [successTxHash, setSuccessTxHash] = useState<string | null>(null);
   const [copiedNullifier, setCopiedNullifier] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      setIsLivenessModalOpen(false);
+    };
+  }, []);
+
+  const handleStartKycNow = async () => {
+    setFormError(null);
+    setIsLoadingModels(true);
+    setInfoMsg('Preparing KYC verification — loading face & object models (up to 30s)...');
+
+    try {
+      await ensureFaceAndCocoModelsLoaded(MODEL_LOAD_TIMEOUT_MS);
+      setModelsReady(true);
+      setKycStarted(true);
+      setInfoMsg('Face & object models loaded. Fill your details and upload your ID card.');
+    } catch (err) {
+      setKycStarted(false);
+      setModelsReady(false);
+      setInfoMsg(null);
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to load KYC models within 30s. Please retry.'
+      );
+    } finally {
+      setIsLoadingModels(false);
+    }
+  };
+
+  const fieldsDisabled =
+    !kycStarted || !modelsReady || isLoadingModels || isKycLoading || isScanningId;
 
   const handleCopyNullifier = (val: string) => {
     navigator.clipboard.writeText(`0x${val}`);
@@ -109,13 +226,130 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
     setTimeout(() => setCopiedNullifier(false), 1800);
   };
 
+  const runIdCardVerification = async (
+    imgElement: HTMLImageElement,
+    candidateName: string,
+    candidateIdType: string,
+    candidateIdNumber: string
+  ) => {
+    setIsScanningId(true);
+    setFormError(null);
+    setInfoMsg('Validating unmasked ID, zooming portrait if needed, and running OCR...');
+    setIdDescriptor(null);
+    setIdOcrVerified(false);
+    setUsedCroppedPortrait(false);
+    setCameraDescriptor(null);
+    setIdToCameraDistance(null);
+
+    try {
+      const idCheck = validateUnmaskedIdNumber(candidateIdType, candidateIdNumber);
+      if (!idCheck.valid) {
+        throw new Error(idCheck.reason || 'Invalid unmasked ID number.');
+      }
+
+      await ensureFaceAndCocoModelsLoaded(MODEL_LOAD_TIMEOUT_MS);
+      const outcome = await verifyIdCardOcrAndFace({
+        imgElement,
+        fullName: candidateName,
+        idType: candidateIdType,
+        idNumber: idCheck.normalizedId,
+      });
+
+      setIdDescriptor(outcome.descriptor128d);
+      setIdOcrVerified(outcome.ocrVerified);
+      setUsedCroppedPortrait(outcome.usedCroppedPortrait);
+      setInfoMsg(
+        outcome.usedCroppedPortrait
+          ? 'Small ID portrait zoomed & 128-D face + OCR verified. Open camera liveness modal next.'
+          : 'ID card face (128-D) and ID/name text verified. Open camera liveness modal next.'
+      );
+    } catch (err) {
+      setIdDescriptor(null);
+      setIdOcrVerified(false);
+      setUsedCroppedPortrait(false);
+      setInfoMsg(null);
+      setFormError(err instanceof Error ? err.message : 'ID card verification failed.');
+    } finally {
+      setIsScanningId(false);
+    }
+  };
+
+  const handleIdFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    setFormError(null);
+    setInfoMsg(null);
+    setIdDescriptor(null);
+    setIdOcrVerified(false);
+    setUsedCroppedPortrait(false);
+    setCameraDescriptor(null);
+    setIdToCameraDistance(null);
+
+    if (!file) {
+      setIdImagePreview(null);
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      setFormError('Upload a valid image file (PNG, JPG, WEBP) for the ID card.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : null;
+      setIdImagePreview(dataUrl);
+      if (dataUrl && fullName.trim() && idNumber.trim()) {
+        setTimeout(() => {
+          if (idImageRef.current) {
+            void runIdCardVerification(idImageRef.current, fullName, idType, idNumber);
+          }
+        }, 50);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
     setSuccessTxHash(null);
 
+    if (!kycStarted || !modelsReady) {
+      setFormError('Click "Will do KYC now" first and wait for models to finish loading.');
+      return;
+    }
+
     if (!fullName.trim() || !email.trim() || !idNumber.trim()) {
       setFormError('Please complete all required SEP-12 identity fields.');
+      return;
+    }
+
+    const idCheck = validateUnmaskedIdNumber(idType, idNumber);
+    if (!idCheck.valid) {
+      setFormError(idCheck.reason || 'Provide a valid unmasked government ID number.');
+      return;
+    }
+
+    if (!idImagePreview || !idImageRef.current) {
+      setFormError('Upload an ID card image containing both a face and text.');
+      return;
+    }
+
+    if (!idDescriptor || !idOcrVerified) {
+      await runIdCardVerification(idImageRef.current, fullName, idType, idCheck.normalizedId);
+      return;
+    }
+
+    if (!cameraDescriptor || cameraDescriptor.length !== 128) {
+      setFormError('Complete the live camera liveness & 128-D face match modal before submitting.');
+      return;
+    }
+
+    const dist = computeEuclideanDistance(idDescriptor, cameraDescriptor);
+    if (dist > ID_TO_CAMERA_MAX_DISTANCE) {
+      setFormError(
+        `ID-to-camera face match failed (distance ${dist.toFixed(3)}). Re-open camera liveness.`
+      );
       return;
     }
 
@@ -125,7 +359,10 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
         email,
         country_code: countryCode,
         id_type: idType,
-        id_number: idNumber,
+        id_number: idCheck.normalizedId,
+        id_face_descriptor_128d: idDescriptor,
+        camera_face_descriptor_128d: cameraDescriptor,
+        id_card_ocr_verified: idOcrVerified,
       })) as { tx_hash?: string };
 
       if (res?.tx_hash) {
@@ -353,14 +590,41 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
               ⌜ CUSTOMER_ATTESTATION_FORM ⌝
             </span>
 
-            <div className="mt-2 border-b-2 border-dashed border-[#1d2a1e]/30 pb-3.5">
-              <DroppingHeading
-                lines={['Submit SEP-12 Customer KYC']}
-                className="text-lg font-black text-[#1d2a1e]"
-              />
-              <p className="mt-0.5 font-mono text-xs font-bold text-[#4a5a4a]">
-                WALLET TO BIND: <span className="text-[#166534]">{address}</span>
-              </p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-[#1d2a1e]/30 pb-3.5">
+              <div>
+                <DroppingHeading
+                  lines={['Submit SEP-12 Customer KYC']}
+                  className="text-lg font-black text-[#1d2a1e]"
+                />
+                <p className="mt-0.5 font-mono text-xs font-bold text-[#4a5a4a]">
+                  WALLET TO BIND: <span className="text-[#166534]">{address}</span>
+                </p>
+              </div>
+
+              {!kycStarted || !modelsReady ? (
+                <button
+                  type="button"
+                  onClick={handleStartKycNow}
+                  disabled={isLoadingModels || isKycLoading}
+                  className="rc-sans inline-flex items-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-4 py-2 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5 disabled:opacity-60"
+                >
+                  {isLoadingModels ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Loading Models (Up to 30s)...</span>
+                    </>
+                  ) : (
+                    <>
+                      <UserCheck className="h-4 w-4" />
+                      <span>Will do KYC now</span>
+                    </>
+                  )}
+                </button>
+              ) : (
+                <span className="rounded-full border-2 border-[#1d2a1e] bg-[#dff2d6] px-3 py-1 font-mono text-[11px] font-black text-[#166534]">
+                  MODELS READY
+                </span>
+              )}
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -373,9 +637,12 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
                   required
                   placeholder="Aarav Sharma"
                   value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  disabled={isKycLoading}
-                  className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 text-sm font-medium text-[#1d2a1e] placeholder-[#8a9a8a] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none"
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    setIdOcrVerified(false);
+                  }}
+                  disabled={fieldsDisabled}
+                  className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 text-sm font-medium text-[#1d2a1e] placeholder-[#8a9a8a] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 />
               </div>
 
@@ -389,8 +656,8 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
                   placeholder="aarav@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  disabled={isKycLoading}
-                  className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 text-sm font-medium text-[#1d2a1e] placeholder-[#8a9a8a] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none"
+                  disabled={fieldsDisabled}
+                  className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 text-sm font-medium text-[#1d2a1e] placeholder-[#8a9a8a] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 />
               </div>
 
@@ -401,8 +668,8 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
                 <select
                   value={countryCode}
                   onChange={(e) => setCountryCode(e.target.value)}
-                  disabled={isKycLoading}
-                  className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 text-sm font-bold text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none"
+                  disabled={fieldsDisabled}
+                  className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 text-sm font-bold text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <option value="IN">IN · India</option>
                   <option value="PH">PH · Philippines</option>
@@ -419,11 +686,14 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
                 </label>
                 <select
                   value={idType}
-                  onChange={(e) => setIdType(e.target.value)}
-                  disabled={isKycLoading}
-                  className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 text-sm font-bold text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none"
+                  onChange={(e) => {
+                    setIdType(e.target.value);
+                    setIdOcrVerified(false);
+                  }}
+                  disabled={fieldsDisabled}
+                  className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 text-sm font-bold text-[#1d2a1e] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <option value="AADHAAR">National ID / Aadhaar</option>
+                  <option value="NATIONAL_ID">National ID</option>
                   <option value="PASSPORT">International Passport</option>
                   <option value="PAN">Tax ID / PAN / SSN</option>
                   <option value="DRIVERS_LICENSE">Driver&apos;s License</option>
@@ -433,18 +703,142 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
 
             <div>
               <label className="rc-sans mb-1 block text-[11px] font-black uppercase tracking-wider text-[#1d2a1e]">
-                05 // Government ID Number (Hashed via Salted SHA-256)
+                05 // Unmasked Government ID Number (Hashed via Salted SHA-256)
               </label>
               <input
                 type="text"
                 required
-                placeholder="Enter unique ID number"
+                placeholder={idType === 'PAN' ? 'ABCDE1234F' : 'Enter full unmasked ID number'}
                 value={idNumber}
-                onChange={(e) => setIdNumber(e.target.value)}
-                disabled={isKycLoading}
-                className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 font-mono text-sm font-bold text-[#1d2a1e] placeholder-[#8a9a8a] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none"
+                onChange={(e) => {
+                  setIdNumber(e.target.value);
+                  setIdOcrVerified(false);
+                }}
+                disabled={fieldsDisabled}
+                className="w-full rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] px-3.5 py-2.5 font-mono text-sm font-bold text-[#1d2a1e] placeholder-[#8a9a8a] shadow-[2px_2px_0_#1d2a1e] focus:border-[#166534] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
               />
             </div>
+
+            {/* 06 // ID Card Image Upload + Strict Face & Text Check */}
+            <div className="rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] p-4 shadow-[2px_2px_0_#1d2a1e]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rc-sans text-[11px] font-black uppercase tracking-wider text-[#1d2a1e]">
+                  06 // ID Card Image (Face + Text / ID &amp; Name)
+                </span>
+                <div className="flex items-center gap-2">
+                  <label
+                    className={`rc-sans inline-flex items-center gap-1.5 rounded-lg border-2 border-[#1d2a1e] bg-[#eef5e9] px-3 py-1.5 text-xs font-black text-[#166534] hover:bg-[#dff2d6] ${
+                      fieldsDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+                    }`}
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>{idImagePreview ? 'Replace ID Image' : 'Upload ID Card'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleIdFileChange}
+                      disabled={fieldsDisabled}
+                      className="hidden"
+                    />
+                  </label>
+                  {idImagePreview && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (idImageRef.current) {
+                          void runIdCardVerification(idImageRef.current, fullName, idType, idNumber);
+                        }
+                      }}
+                      disabled={fieldsDisabled}
+                      className="rc-sans rounded-lg border-2 border-[#1d2a1e] bg-[#fff3c4] px-3 py-1.5 text-xs font-black text-[#8a5a17] hover:bg-[#f6d482] disabled:opacity-50"
+                    >
+                      {isScanningId ? 'Scanning ID...' : 'Verify ID Face & Text'}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {idImagePreview && (
+                <div className="mt-3 flex flex-wrap items-center gap-4">
+                  <img
+                    ref={idImageRef}
+                    src={idImagePreview}
+                    alt="Uploaded ID Card"
+                    onLoad={() => {
+                      if (
+                        idImageRef.current &&
+                        fullName.trim() &&
+                        idNumber.trim() &&
+                        !idDescriptor &&
+                        !isScanningId &&
+                        !fieldsDisabled
+                      ) {
+                        void runIdCardVerification(idImageRef.current, fullName, idType, idNumber);
+                      }
+                    }}
+                    className="h-24 w-36 rounded-xl border-2 border-[#1d2a1e] object-cover"
+                  />
+                  <div className="space-y-1 font-mono text-xs text-[#344433]">
+                    <div>
+                      ID Face 128-D:{' '}
+                      <strong className={idDescriptor ? 'text-[#166534]' : 'text-[#8a5a17]'}>
+                        {idDescriptor
+                          ? usedCroppedPortrait
+                            ? 'ZOOMED CROP (128-D)'
+                            : 'EXTRACTED (128-D)'
+                          : 'PENDING'}
+                      </strong>
+                    </div>
+                    <div>
+                      ID Text (Name &amp; ID #):{' '}
+                      <strong className={idOcrVerified ? 'text-[#166534]' : 'text-[#8a5a17]'}>
+                        {idOcrVerified ? 'VERIFIED' : 'UNVERIFIED'}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* 07 // Modal Trigger for Live Camera Liveness, Object Check & 128-D Match */}
+            <div className="rounded-xl border-2 border-[#1d2a1e] bg-[#fffdf4] p-4 shadow-[2px_2px_0_#1d2a1e]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rc-sans text-[11px] font-black uppercase tracking-wider text-[#1d2a1e]">
+                  07 // Live Camera Liveness &amp; 128-D Match
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormError(null);
+                    setIsLivenessModalOpen(true);
+                  }}
+                  disabled={fieldsDisabled || !idDescriptor || !idOcrVerified}
+                  className="rc-sans inline-flex items-center gap-1.5 rounded-lg border-2 border-[#1d2a1e] bg-[#166534] px-3.5 py-1.5 text-xs font-black text-white disabled:opacity-50"
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                  <span>{cameraDescriptor ? 'Re-Verify Camera' : 'Open Camera'}</span>
+                </button>
+              </div>
+
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#344433]">
+                <span>
+                  Liveness &amp; 128-D Status:{' '}
+                  <strong className={cameraDescriptor ? 'text-[#166534]' : 'text-[#8a5a17]'}>
+                    {cameraDescriptor ? 'VERIFIED (LEFT/RIGHT + ID)' : 'PENDING MODAL'}
+                  </strong>
+                </span>
+                {idToCameraDistance !== null && (
+                  <span>Euclidean Distance: {idToCameraDistance.toFixed(4)}</span>
+                )}
+              </div>
+            </div>
+
+            {infoMsg && !formError && !kycError && (
+              <div className="rounded-xl border border-[#166534]/40 bg-[#eef5e9] p-3 font-mono text-xs font-bold text-[#166534]">
+                {infoMsg}
+              </div>
+            )}
 
             {(formError || kycError) && (
               <div className="flex items-start gap-2 rounded-xl border-2 border-[#1d2a1e] bg-[#ffe4d6] p-3 text-xs font-bold text-[#7f1d1d]">
@@ -472,7 +866,7 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
 
             <button
               type="submit"
-              disabled={isKycLoading}
+              disabled={fieldsDisabled}
               className="rc-sans inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1d2a1e] bg-[#166534] px-5 py-3 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0_#1d2a1e] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#1d2a1e] disabled:translate-y-0 disabled:opacity-60"
             >
               {isKycLoading ? (
@@ -520,6 +914,21 @@ export const KycVerificationPage: React.FC<KycVerificationPageProps> = ({
           </div>
         </div>
       )}
+
+      <LivenessCameraModal
+        isOpen={isLivenessModalOpen}
+        idDescriptor={idDescriptor}
+        maxMatchDistance={ID_TO_CAMERA_MAX_DISTANCE}
+        onClose={() => setIsLivenessModalOpen(false)}
+        onVerified={(camVec, distance) => {
+          setCameraDescriptor(camVec);
+          setIdToCameraDistance(distance);
+          setIsLivenessModalOpen(false);
+          setInfoMsg(
+            `Liveness (Left/Right) & ID face match verified (distance ${distance.toFixed(3)}). Ready to submit KYC.`
+          );
+        }}
+      />
     </div>
   );
 };
