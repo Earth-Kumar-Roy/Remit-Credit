@@ -1,5 +1,5 @@
 from decimal import Decimal
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import APIRouter, Header, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -9,8 +9,11 @@ from src.config import get_settings
 from src.db import (
     check_kyc_record,
     compute_kyc_nullifier,
+    euclidean_distance_128d,
     fetch_recent_events,
+    find_matching_face_in_db,
     mask_government_id,
+    normalize_descriptor_128d,
     save_kyc_registration,
     upsert_tracked_borrower,
 )
@@ -25,6 +28,9 @@ from src.stellar_client import StellarKeeperClient
 
 router = APIRouter()
 
+ID_TO_CAMERA_MAX_DISTANCE = 0.50
+DB_DUPLICATE_FACE_MAX_DISTANCE = 0.45
+
 
 class Sep12RegisterRequest(BaseModel):
     wallet_address: str = Field(..., min_length=56, max_length=56)
@@ -33,6 +39,9 @@ class Sep12RegisterRequest(BaseModel):
     country_code: str = Field(..., min_length=2, max_length=3)
     id_type: str = Field(..., min_length=2, max_length=32)
     id_number: str = Field(..., min_length=4, max_length=64)
+    id_face_descriptor_128d: List[float] = Field(..., min_length=128, max_length=128)
+    camera_face_descriptor_128d: List[float] = Field(..., min_length=128, max_length=128)
+    id_card_ocr_verified: bool = Field(default=False)
 
 
 class AnchorWebhookRequest(BaseModel):
@@ -106,6 +115,7 @@ def health_check():
         "anchor_public_key": settings.ANCHOR_PUBLIC_KEY,
         "simulator_enabled": settings.ENABLE_TESTNET_SIMULATOR,
         "simulator_max_usdc": settings.SIMULATOR_MAX_USDC,
+        "sep12_enabled": True,
     }
 
 
@@ -113,7 +123,7 @@ def health_check():
 def sync_onchain_events(payload: Optional[SyncRequest] = None):
     """
     Stateless on-demand keeper & indexer trigger:
-    1. Indexes recent Soroban v3 events into Google Sheets
+    1. Indexes recent Soroban v3 events
     2. Checks overdue strikes / 6-strike default bans (for a specific wallet or all borrowers)
     3. Extends Persistent storage TTLs when running a global sweep
     """
@@ -177,17 +187,49 @@ def register_sep12_customer(payload: Sep12RegisterRequest):
     if not StrKey.is_valid_ed25519_public_key(wallet):
         raise HTTPException(status_code=400, detail="Invalid Stellar public key.")
 
+    if not payload.id_card_ocr_verified:
+        raise HTTPException(
+            status_code=400,
+            detail="ID card text, ID number, and name verification is required before KYC registration.",
+        )
+
+    id_vec = normalize_descriptor_128d(payload.id_face_descriptor_128d)
+    cam_vec = normalize_descriptor_128d(payload.camera_face_descriptor_128d)
+    if id_vec is None or cam_vec is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Both ID card face and live camera face must provide valid 128-D descriptors.",
+        )
+
+    try:
+        id_to_cam_dist = euclidean_distance_128d(id_vec, cam_vec)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    if id_to_cam_dist > ID_TO_CAMERA_MAX_DISTANCE:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Live camera face does not match ID card face "
+                f"(distance {id_to_cam_dist:.4f} > {ID_TO_CAMERA_MAX_DISTANCE:.2f})."
+            ),
+        )
+
+    normalized_id = "".join(ch for ch in payload.id_number.strip().upper() if ch.isalnum())
+    if not normalized_id:
+        raise HTTPException(status_code=400, detail="Invalid government ID number.")
+
     nullifier = compute_kyc_nullifier(
         country_code=payload.country_code,
         id_type=payload.id_type,
-        id_number=payload.id_number,
+        id_number=normalized_id,
     )
-    masked_id = mask_government_id(payload.id_number)
+    masked_id = mask_government_id(normalized_id)
 
     try:
         existing = check_kyc_record(wallet_address=wallet, kyc_nullifier=nullifier)
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Sheets registry check failed: {exc}") from exc
+        raise HTTPException(status_code=502, detail=f"Registry check failed: {exc}") from exc
 
     if existing.get("nullifier_exists"):
         owner = existing.get("nullifier_owner")
@@ -218,6 +260,28 @@ def register_sep12_customer(payload: Sep12RegisterRequest):
         }
 
     try:
+        face_match = find_matching_face_in_db(
+            camera_descriptor_128d=cam_vec,
+            threshold=DB_DUPLICATE_FACE_MAX_DISTANCE,
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Face database screening failed: {exc}",
+        ) from exc
+
+    if face_match is not None:
+        matched_wallet = face_match.get("wallet_address", "")
+        if matched_wallet and matched_wallet != wallet:
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    f"Biometric face match detected against an existing registration "
+                    f"(distance {face_match.get('distance')}). Duplicate KYC rejected."
+                ),
+            )
+
+    try:
         client = StellarKeeperClient()
         tx_res = client.register_kyc(beneficiary_address=wallet, kyc_nullifier_hex=nullifier)
         tx_hash = tx_res["tx_hash"]
@@ -240,6 +304,7 @@ def register_sep12_customer(payload: Sep12RegisterRequest):
             id_type=payload.id_type,
             masked_id=masked_id,
             onchain_tx_hash=tx_hash,
+            face_descriptor_128d=cam_vec,
         )
         upsert_tracked_borrower(wallet)
         poll_contract_events()
@@ -247,11 +312,12 @@ def register_sep12_customer(payload: Sep12RegisterRequest):
             "status": "VERIFIED",
             "wallet_address": wallet,
             "kyc_status": "VERIFIED",
+            "id_to_camera_distance": round(id_to_cam_dist, 6),
             "tx_hash": tx_hash,
             "registered_at_ist": saved.get("registered_at_ist"),
         }
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Failed saving KYC to Sheets: {exc}") from exc
+        raise HTTPException(status_code=502, detail=f"Failed saving KYC record: {exc}") from exc
 
 
 @router.post("/webhook/anchor")
