@@ -35,7 +35,9 @@ class Settings(BaseSettings):
     GSHEETS_WEBAPP_URL: str
     GSHEETS_API_SECRET: str
 
-    # SEP-12 KYC Salt & Risk Guardrails
+    # SEP-10 & SEP-12 Security & Risk Guardrails
+    SEP10_JWT_SECRET: str = "remitcredit_sep10_jwt_secret_2026_change_in_prod"
+    SEP10_CHALLENGE_TTL_SECS: int = 300
     SEP12_KYC_SALT: str = "remitcredit_prod_salt_v2_9f8e7d6c5b4a"
     ENABLE_TESTNET_SIMULATOR: bool = True
     SIMULATOR_MAX_USDC: float = 1500.0
@@ -44,7 +46,6 @@ class Settings(BaseSettings):
     # Keeper runtime
     KEEPER_PORT: int = 8000
     KEEPER_CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
-
 
     # Scheduler intervals (seconds) for local daemon mode
     EVENT_POLL_INTERVAL_SECS: int = 12
