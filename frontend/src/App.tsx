@@ -1,4 +1,3 @@
-
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { STELLAR_CONFIG } from '@/config/stellar';
 import { WalletProvider, useWallet } from '@/context/WalletContext';
