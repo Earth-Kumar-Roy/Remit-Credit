@@ -8,6 +8,7 @@ import {
   Camera,
   CheckCircle2,
   Loader2,
+  RotateCcw,
   ShieldAlert,
   X,
 } from 'lucide-react';
@@ -20,10 +21,19 @@ interface LivenessCameraModalProps {
   onVerified: (cameraDescriptor: number[], distance: number) => void;
 }
 
+type TurnDirection = 'left' | 'right';
+type ChallengePhase = 'center' | 'second_turn' | 'complete';
+
 const MODELS_URL = '/models';
-const SPOOF_OBJECT_CLASSES = new Set(['cell phone', 'laptop', 'tv', 'remote', 'book']);
-const FACE_DETECTOR_OPTS = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.15 });
-const YAW_THRESHOLD = 0.16;
+const FACE_DETECTOR_OPTS = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.25 });
+
+const HIGH_RISK_DEVICE_CLASSES = new Set(['cell phone', 'laptop', 'tv', 'tablet']);
+const SECONDARY_PROP_CLASSES = new Set(['remote', 'book']);
+
+const YAW_THRESHOLD = 0.17;
+const CENTER_REQUIRED_FRAMES = 4;
+const MAX_MISSED_FACE_FRAMES = 2;
+const SPOOF_HOLD_FRAMES = 6;
 const MAX_MATCH_DISTANCE_DEFAULT = 0.55;
 
 // Normalized circle geometry in [0..1] mirrored display space
@@ -72,8 +82,8 @@ function computeEuclideanDistance(a: number[], b: number[]): number {
 }
 
 /**
- * Estimates horizontal head yaw using eye centers (pts 36..41 and 42..47) and nose tip (pt 30).
- * Negative => turned toward viewer's left, Positive => turned toward viewer's right.
+ * Estimates horizontal head yaw using eye centers and nose tip in mirrored display space.
+ * Negative => viewer's left, Positive => viewer's right.
  */
 function computeMirroredYawRatio(landmarks: faceapi.FaceLandmarks68): number {
   const pts = landmarks.positions;
@@ -86,21 +96,20 @@ function computeMirroredYawRatio(landmarks: faceapi.FaceLandmarks68): number {
   const eyeSpan = Math.max(1, rightEyeX - leftEyeX);
   const eyeMidX = (leftEyeX + rightEyeX) / 2;
 
-  const rawOffset = (noseTip.x - eyeMidX) / (eyeSpan * 0.5);
-  return -rawOffset;
+  return -((noseTip.x - eyeMidX) / (eyeSpan * 0.5));
 }
 
 /**
- * Checks whether the detected face box sits inside the circular guide in mirrored [0..1] coordinates.
+ * Allows small left/right turn movement inside the circle (slightly wider than strict center),
+ * while rejecting faces outside the ring or blown up to full screen.
  */
-function isFaceInsideCircle(
+function isFaceWithinCircleBounds(
   box: faceapi.Box,
   videoWidth: number,
   videoHeight: number
 ): boolean {
   if (videoWidth <= 0 || videoHeight <= 0) return false;
 
-  // Mirror X because video preview is horizontally flipped (-scale-x-100)
   const mirroredLeft = 1 - (box.x + box.width) / videoWidth;
   const mirroredRight = 1 - box.x / videoWidth;
   const top = box.y / videoHeight;
@@ -110,7 +119,7 @@ function isFaceInsideCircle(
   const centerY = (top + bottom) / 2;
 
   const distFromCenter = Math.hypot(centerX - CIRCLE_CX, centerY - CIRCLE_CY);
-  const maxAllowedCenterOffset = CIRCLE_R * 0.55;
+  const maxAllowedCenterOffset = CIRCLE_R * 0.68;
 
   const widthRatio = mirroredRight - mirroredLeft;
   const heightRatio = bottom - top;
@@ -118,10 +127,55 @@ function isFaceInsideCircle(
   return (
     distFromCenter <= maxAllowedCenterOffset &&
     widthRatio >= 0.16 &&
-    widthRatio <= CIRCLE_R * 2.15 &&
+    widthRatio <= CIRCLE_R * 2.35 &&
     heightRatio >= 0.18 &&
-    heightRatio <= CIRCLE_R * 2.25
+    heightRatio <= CIRCLE_R * 2.45
   );
+}
+
+function isBannedObject(obj: cocoSsd.DetectedObject): boolean {
+  const cls = obj.class.toLowerCase();
+  if (HIGH_RISK_DEVICE_CLASSES.has(cls)) return obj.score >= 0.25;
+  if (SECONDARY_PROP_CLASSES.has(cls)) return obj.score >= 0.38;
+  return false;
+}
+
+/**
+ * Lightweight secondary screen-spoof check for phones held close to the lens:
+ * detects a tight rectangular border / high-luma clipping around the face box.
+ */
+function detectScreenGlareSpoof(
+  video: HTMLVideoElement,
+  sampleCanvas: HTMLCanvasElement,
+  box: faceapi.Box
+): boolean {
+  const ctx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return false;
+
+  const padX = box.width * 0.25;
+  const padY = box.height * 0.18;
+  const sx = Math.max(0, Math.floor(box.x - padX));
+  const sy = Math.max(0, Math.floor(box.y - padY));
+  const sw = Math.min(video.videoWidth - sx, Math.ceil(box.width + padX * 2));
+  const sh = Math.min(video.videoHeight - sy, Math.ceil(box.height + padY * 2));
+  if (sw < 24 || sh < 24) return false;
+
+  sampleCanvas.width = 64;
+  sampleCanvas.height = 64;
+  ctx.drawImage(video, sx, sy, sw, sh, 0, 0, 64, 64);
+  const { data } = ctx.getImageData(0, 0, 64, 64);
+
+  let clippedPixels = 0;
+  let totalPixels = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    if (r > 246 && g > 246 && b > 246) clippedPixels += 1;
+    totalPixels += 1;
+  }
+
+  return totalPixels > 0 && clippedPixels / totalPixels > 0.16;
 }
 
 export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
@@ -133,12 +187,15 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const sampleCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
   const isRunningRef = useRef(false);
   const autoCapturingRef = useRef(false);
 
   const [isInitializing, setIsInitializing] = useState(true);
+  const [phase, setPhase] = useState<ChallengePhase>('center');
+  const [firstTurn, setFirstTurn] = useState<TurnDirection | null>(null);
   const [lookedLeft, setLookedLeft] = useState(false);
   const [lookedRight, setLookedRight] = useState(false);
   const [spoofDetected, setSpoofDetected] = useState(false);
@@ -148,13 +205,16 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isAutoCapturing, setIsAutoCapturing] = useState(false);
 
+  const phaseRef = useRef<ChallengePhase>('center');
+  const firstTurnRef = useRef<TurnDirection | null>(null);
   const lookedLeftRef = useRef(false);
   const lookedRightRef = useRef(false);
-  const spoofRef = useRef(false);
+  const centeredFramesRef = useRef(0);
+  const missedFaceFramesRef = useRef(0);
+  const spoofHoldRef = useRef(0);
+  const spoofActiveRef = useRef(false);
   const multiFaceRef = useRef(false);
   const insideRingRef = useRef(false);
-  const missedFaceFramesRef = useRef(0);
-  const lastDetectionRef = useRef<faceapi.FaceLandmarks68 | null>(null);
 
   const cleanupCamera = () => {
     isRunningRef.current = false;
@@ -168,20 +228,42 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
     }
   };
 
+  const resetChallengeState = (reasonStatus: string) => {
+    const hadPartialProgress = lookedLeftRef.current || lookedRightRef.current;
+    phaseRef.current = 'center';
+    firstTurnRef.current = null;
+    lookedLeftRef.current = false;
+    lookedRightRef.current = false;
+    centeredFramesRef.current = 0;
+
+    setPhase('center');
+    setFirstTurn(null);
+    setLookedLeft(false);
+    setLookedRight(false);
+    setStatusText(hadPartialProgress ? `Restarted: ${reasonStatus}` : reasonStatus);
+  };
+
   const triggerAutoCapture = async () => {
     if (autoCapturingRef.current) return;
     if (!idDescriptor || idDescriptor.length !== 128) {
       setErrorMsg('ID card 128-D face descriptor is missing.');
       return;
     }
-    if (spoofRef.current || multiFaceRef.current || !insideRingRef.current || !videoRef.current) {
+    if (
+      spoofActiveRef.current ||
+      multiFaceRef.current ||
+      !insideRingRef.current ||
+      !lookedLeftRef.current ||
+      !lookedRightRef.current ||
+      !videoRef.current
+    ) {
       return;
     }
 
     autoCapturingRef.current = true;
     setIsAutoCapturing(true);
     setErrorMsg(null);
-    setStatusText('Left & Right turns verified inside circle — auto-capturing 128-D face...');
+    setStatusText('Liveness verified inside circle — capturing 128-D face...');
 
     try {
       const vid = videoRef.current;
@@ -190,17 +272,15 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
         .withFaceLandmarks()
         .withFaceDescriptor();
 
-      if (!detection) {
+      if (
+        !detection ||
+        spoofActiveRef.current ||
+        multiFaceRef.current ||
+        !isFaceWithinCircleBounds(detection.detection.box, vid.videoWidth, vid.videoHeight)
+      ) {
         autoCapturingRef.current = false;
         setIsAutoCapturing(false);
-        setStatusText('Keep your face inside the circle to auto-capture.');
-        return;
-      }
-
-      if (!isFaceInsideCircle(detection.detection.box, vid.videoWidth, vid.videoHeight)) {
-        autoCapturingRef.current = false;
-        setIsAutoCapturing(false);
-        setStatusText('Face moved outside the circle. Center your face inside the ring.');
+        resetChallengeState('Keep your face inside the circle to capture.');
         return;
       }
 
@@ -218,7 +298,7 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
     } catch (err) {
       autoCapturingRef.current = false;
       setIsAutoCapturing(false);
-      setErrorMsg(err instanceof Error ? err.message : 'Auto-capture failed.');
+      resetChallengeState(err instanceof Error ? err.message : 'Auto-capture failed.');
     }
   };
 
@@ -230,14 +310,19 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
 
     let cancelled = false;
     autoCapturingRef.current = false;
+    phaseRef.current = 'center';
+    firstTurnRef.current = null;
     lookedLeftRef.current = false;
     lookedRightRef.current = false;
-    spoofRef.current = false;
+    centeredFramesRef.current = 0;
+    missedFaceFramesRef.current = 0;
+    spoofHoldRef.current = 0;
+    spoofActiveRef.current = false;
     multiFaceRef.current = false;
     insideRingRef.current = false;
-    missedFaceFramesRef.current = 0;
-    lastDetectionRef.current = null;
 
+    setPhase('center');
+    setFirstTurn(null);
     setLookedLeft(false);
     setLookedRight(false);
     setSpoofDetected(false);
@@ -270,7 +355,7 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
 
         setIsInitializing(false);
         setStatusText(
-          'Keep your face inside the circle and no phones/screens in view. Turn LEFT first.'
+          'Keep your face inside the circle with no phones/screens, then turn LEFT or RIGHT.'
         );
         isRunningRef.current = true;
 
@@ -290,7 +375,7 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
 
             const ctx = canvas.getContext('2d');
             if (ctx && !autoCapturingRef.current) {
-              if (frameCount % 3 === 0) {
+              if (frameCount % 2 === 0) {
                 try {
                   lastObjects = await cocoModel.detect(vid);
                 } catch {
@@ -305,14 +390,14 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
 
               ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-              let hasSpoof = false;
+              let frameHasBannedObject = false;
               ctx.save();
               ctx.translate(canvas.width, 0);
               ctx.scale(-1, 1);
 
               for (const obj of lastObjects) {
-                if (obj.score < 0.45 || !SPOOF_OBJECT_CLASSES.has(obj.class)) continue;
-                hasSpoof = true;
+                if (!isBannedObject(obj)) continue;
+                frameHasBannedObject = true;
                 const [x, y, w, h] = obj.bbox;
                 ctx.strokeStyle = '#dc2626';
                 ctx.lineWidth = 3;
@@ -321,7 +406,7 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
                 ctx.save();
                 ctx.translate(x + w, y);
                 ctx.scale(-1, 1);
-                const label = 'DEVICE BLOCKED';
+                const label = `BLOCKED: ${obj.class.toUpperCase()}`;
                 ctx.font = 'bold 12px monospace';
                 const textW = ctx.measureText(label).width + 10;
                 ctx.fillStyle = '#dc2626';
@@ -333,78 +418,102 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
 
               ctx.restore();
 
-              spoofRef.current = hasSpoof;
-              setSpoofDetected(hasSpoof);
-
               const hasMulti = faceDetections.length > 1;
               multiFaceRef.current = hasMulti;
               setMultipleFaces(hasMulti);
 
-              let activeLandmarks: faceapi.FaceLandmarks68 | null = null;
-              let insideCircleNow = false;
+              const singleFace = faceDetections.length === 1 ? faceDetections[0] : null;
+              const insideNow = singleFace
+                ? isFaceWithinCircleBounds(singleFace.detection.box, vid.videoWidth, vid.videoHeight)
+                : false;
 
-              if (faceDetections.length === 1) {
-                const single = faceDetections[0];
-                insideCircleNow = isFaceInsideCircle(
-                  single.detection.box,
-                  vid.videoWidth,
-                  vid.videoHeight
-                );
-                if (insideCircleNow) {
-                  activeLandmarks = single.landmarks;
-                  lastDetectionRef.current = single.landmarks;
-                  missedFaceFramesRef.current = 0;
-                } else {
-                  lastDetectionRef.current = null;
+              if (singleFace && sampleCanvasRef.current) {
+                if (detectScreenGlareSpoof(vid, sampleCanvasRef.current, singleFace.detection.box)) {
+                  frameHasBannedObject = true;
                 }
-              } else if (
-                faceDetections.length === 0 &&
-                lastDetectionRef.current &&
-                missedFaceFramesRef.current < 6
-              ) {
-                missedFaceFramesRef.current += 1;
-                activeLandmarks = lastDetectionRef.current;
-                insideCircleNow = true;
-              } else {
-                lastDetectionRef.current = null;
               }
 
-              insideRingRef.current = insideCircleNow;
-              setFaceInsideRing(insideCircleNow);
+              if (frameHasBannedObject) {
+                spoofHoldRef.current = SPOOF_HOLD_FRAMES;
+              } else if (spoofHoldRef.current > 0) {
+                spoofHoldRef.current -= 1;
+              }
 
-              if (hasSpoof) {
-                setStatusText('Phone or screen detected. Remove it from camera view.');
-              } else if (hasMulti) {
-                setStatusText('Only one face is permitted in frame.');
-              } else if (faceDetections.length === 1 && !insideCircleNow) {
-                setStatusText(
-                  'Face outside circle — move your face inside the circle (outside not accepted).'
-                );
-              } else if (!activeLandmarks) {
-                setStatusText('Place your face inside the circle to begin liveness checks.');
+              const spoofNow = spoofHoldRef.current > 0;
+              spoofActiveRef.current = spoofNow;
+              setSpoofDetected(spoofNow);
+
+              if (singleFace && insideNow) {
+                missedFaceFramesRef.current = 0;
+                insideRingRef.current = true;
+                setFaceInsideRing(true);
               } else {
-                const yaw = computeMirroredYawRatio(activeLandmarks);
-
-                if (yaw <= -YAW_THRESHOLD && !lookedLeftRef.current) {
-                  lookedLeftRef.current = true;
-                  setLookedLeft(true);
+                missedFaceFramesRef.current += 1;
+                if (missedFaceFramesRef.current > MAX_MISSED_FACE_FRAMES) {
+                  insideRingRef.current = false;
+                  setFaceInsideRing(false);
                 }
-                if (yaw >= YAW_THRESHOLD && !lookedRightRef.current) {
-                  lookedRightRef.current = true;
-                  setLookedRight(true);
-                }
+              }
 
-                if (lookedLeftRef.current && lookedRightRef.current) {
-                  setStatusText('Left & Right complete inside circle. Auto-capturing...');
-                  await triggerAutoCapture();
-                } else if (!lookedLeftRef.current) {
-                  setStatusText(
-                    lookedRightRef.current
-                      ? 'Right side filled. Keep face in circle and turn LEFT.'
-                      : 'Keep face in circle and turn your head LEFT.'
-                  );
+              if (spoofNow) {
+                resetChallengeState('Phone/screen blocked. Remove device to restart.');
+              } else if (hasMulti) {
+                resetChallengeState('Multiple faces detected. Keep one face inside the circle.');
+              } else if (!singleFace) {
+                if (missedFaceFramesRef.current > MAX_MISSED_FACE_FRAMES) {
+                  resetChallengeState('Face left view. Return inside the circle to restart.');
+                }
+              } else if (!insideNow) {
+                if (missedFaceFramesRef.current > MAX_MISSED_FACE_FRAMES) {
+                  resetChallengeState('Face outside circle. Center inside to restart.');
+                }
+              } else {
+                centeredFramesRef.current += 1;
+                if (centeredFramesRef.current < CENTER_REQUIRED_FRAMES) {
+                  setStatusText('Hold steady inside the circle...');
                 } else {
-                  setStatusText('Left side filled. Keep face in circle and turn your head RIGHT.');
+                  const yaw = computeMirroredYawRatio(singleFace.landmarks);
+
+                  if (phaseRef.current === 'center') {
+                    if (yaw <= -YAW_THRESHOLD) {
+                      firstTurnRef.current = 'left';
+                      lookedLeftRef.current = true;
+                      phaseRef.current = 'second_turn';
+                      setFirstTurn('left');
+                      setLookedLeft(true);
+                      setPhase('second_turn');
+                      setStatusText('Left done inside circle. Turn RIGHT inside the circle.');
+                    } else if (yaw >= YAW_THRESHOLD) {
+                      firstTurnRef.current = 'right';
+                      lookedRightRef.current = true;
+                      phaseRef.current = 'second_turn';
+                      setFirstTurn('right');
+                      setLookedRight(true);
+                      setPhase('second_turn');
+                      setStatusText('Right done inside circle. Turn LEFT inside the circle.');
+                    } else {
+                      setStatusText('Face inside circle. Turn LEFT or RIGHT to start.');
+                    }
+                  } else if (phaseRef.current === 'second_turn') {
+                    if (firstTurnRef.current === 'left' && yaw >= YAW_THRESHOLD) {
+                      lookedRightRef.current = true;
+                      phaseRef.current = 'complete';
+                      setLookedRight(true);
+                      setPhase('complete');
+                      await triggerAutoCapture();
+                    } else if (firstTurnRef.current === 'right' && yaw <= -YAW_THRESHOLD) {
+                      lookedLeftRef.current = true;
+                      phaseRef.current = 'complete';
+                      setLookedLeft(true);
+                      setPhase('complete');
+                      await triggerAutoCapture();
+                    } else {
+                      const expectedNext = firstTurnRef.current === 'left' ? 'RIGHT' : 'LEFT';
+                      setStatusText(
+                        `Stay inside circle and turn ${expectedNext} to complete liveness.`
+                      );
+                    }
+                  }
                 }
               }
             }
@@ -434,8 +543,8 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Build radial tick-line segments around the non-interactive circle
-  // In mirrored view: viewer's left corresponds to x < 50 (sin(theta) < 0), viewer's right to x > 50 (sin(theta) > 0)
+  const isBlocked = spoofDetected || multipleFaces || (!faceInsideRing && !isInitializing);
+
   const ticks = Array.from({ length: NUM_TICKS }, (_, idx) => {
     const angleRad = (idx / NUM_TICKS) * Math.PI * 2 - Math.PI / 2;
     const isLeftHalf = Math.cos(angleRad) < 0;
@@ -451,27 +560,34 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
     const x2 = cxSvg + rOuter * Math.cos(angleRad);
     const y2 = cySvg + rOuter * Math.sin(angleRad);
 
-    let stroke = '#d9c98a'; // Unfilled warm parchment-gold tick
-    if (spoofDetected || multipleFaces || (!faceInsideRing && !isInitializing)) {
+    let stroke = '#d9c98a';
+    if (isBlocked) {
       stroke = '#dc2626';
-    } else if (lookedLeft && lookedRight) {
-      stroke = '#166534'; // Forest green completed ring
+    } else if (phase === 'complete') {
+      stroke = '#166534';
     } else if (isLeftHalf && lookedLeft) {
-      stroke = '#166534'; // Filled left turn ticks
+      stroke = '#166534';
     } else if (isRightHalf && lookedRight) {
-      stroke = '#166534'; // Filled right turn ticks
+      stroke = '#166534';
     } else if (faceInsideRing) {
-      stroke = '#d97706'; // Active amber alignment ticks
+      stroke = '#d97706';
     }
 
     return { idx, x1, y1, x2, y2, stroke };
   });
 
+  const sequenceLabel =
+    firstTurn === 'left'
+      ? 'Left → Right'
+      : firstTurn === 'right'
+      ? 'Right → Left'
+      : 'Left ↔ Right';
+
   return (
     <div className="rc-human fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#1d2a1e]/80 p-4 text-[#1d2a1e] backdrop-blur-sm">
       <div className="rc-paper relative my-4 w-full max-w-xl overflow-hidden rounded-[24px] border-2 border-[#1d2a1e] p-5 shadow-[8px_8px_0_#1d2a1e] sm:p-6">
         <span className="pointer-events-none absolute left-4 top-2.5 select-none font-mono text-[9px] font-bold text-[#5a6a5a]">
-          ⌜ LIVENESS_RING // INSIDE_CIRCLE_ONLY ⌝
+          ⌜ LIVENESS_RING // STRICT_SEQUENCE_GUARD ⌝
         </span>
 
         <div className="mt-2 flex items-center justify-between border-b-2 border-dashed border-[#1d2a1e]/30 pb-3.5">
@@ -484,7 +600,7 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
                 Face Liveness Verification
               </h3>
               <p className="font-mono text-[11px] text-[#4a5a4a]">
-                Stay Inside Circle · Turn Left &amp; Right · Auto-Capture
+                Inside Circle · {sequenceLabel} · Auto-Reset on Exit
               </p>
             </div>
           </div>
@@ -501,19 +617,19 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
           </button>
         </div>
 
-        {/* Turn & Circle Status Badges */}
+        {/* Status Badges */}
         <div className="mt-4 grid grid-cols-3 gap-2 font-mono text-xs">
           <div
             className={`flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#1d2a1e] px-2.5 py-2 font-bold ${
-              spoofDetected || multipleFaces || (!faceInsideRing && !isInitializing)
-                ? 'bg-[#ffe4d6] text-rose-800'
-                : 'bg-[#dff2d6] text-[#166534]'
+              isBlocked ? 'bg-[#ffe4d6] text-rose-800' : 'bg-[#dff2d6] text-[#166534]'
             }`}
           >
             <ShieldAlert className="h-4 w-4 shrink-0" />
             <span>
-              {spoofDetected || multipleFaces
-                ? 'Blocked'
+              {spoofDetected
+                ? 'Device Blocked'
+                : multipleFaces
+                ? 'Multi-Face'
                 : faceInsideRing
                 ? 'In Circle'
                 : 'Outside'}
@@ -547,7 +663,7 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
           </div>
         </div>
 
-        {/* Non-Interactive Camera Display with Radial Tick-Line Circle */}
+        {/* Camera Display */}
         <div
           aria-hidden="true"
           className="pointer-events-none relative mt-4 aspect-[4/3] w-full select-none overflow-hidden rounded-2xl border-2 border-[#1d2a1e] bg-black shadow-[4px_4px_0_#1d2a1e]"
@@ -562,6 +678,7 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
             ref={overlayCanvasRef}
             className="pointer-events-none absolute inset-0 h-full w-full object-cover"
           />
+          <canvas ref={sampleCanvasRef} className="hidden" />
 
           <svg
             viewBox="0 0 100 100"
@@ -584,17 +701,6 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
               mask="url(#tick-circle-cutout)"
             />
 
-            {/* Horizontal alignment reference line */}
-            <line
-              x1="0"
-              y1="50"
-              x2="100"
-              y2="50"
-              stroke="rgba(255, 243, 196, 0.45)"
-              strokeWidth="0.4"
-            />
-
-            {/* Segmented radial tick lines filling Left and Right */}
             {ticks.map((t) => (
               <line
                 key={t.idx}
@@ -610,9 +716,9 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
           </svg>
 
           <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 rounded-full border border-[#fffdf4]/30 bg-[#1d2a1e]/80 px-3 py-1 font-mono text-[10px] font-bold tracking-wider text-[#dff2d6]">
-            {lookedLeft && lookedRight
+            {phase === 'complete'
               ? '✓ LIVENESS COMPLETE — CAPTURING'
-              : 'FACE MUST REMAIN INSIDE CIRCLE'}
+              : 'STAY INSIDE CIRCLE · NO PHONES/SCREENS'}
           </div>
 
           {(isInitializing || isAutoCapturing) && (
@@ -628,9 +734,9 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
         {/* Instruction & Status Banner */}
         <div
           className={`mt-3 rounded-xl border-2 border-[#1d2a1e] px-3.5 py-2.5 font-mono text-xs font-bold ${
-            spoofDetected || multipleFaces || (!faceInsideRing && !isInitializing)
+            isBlocked
               ? 'bg-[#ffe4d6] text-rose-900'
-              : lookedLeft && lookedRight
+              : phase === 'complete'
               ? 'bg-[#dff2d6] text-[#166534]'
               : 'bg-[#fffdf4] text-[#1d2a1e]'
           }`}
@@ -645,7 +751,16 @@ export const LivenessCameraModal: React.FC<LivenessCameraModalProps> = ({
           </div>
         )}
 
-        <div className="mt-4 flex justify-end">
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => resetChallengeState('Manual restart requested.')}
+            className="rc-sans inline-flex items-center gap-1.5 rounded-full border-2 border-[#1d2a1e] bg-[#fff3c4] px-4 py-2 text-xs font-black uppercase text-[#1d2a1e]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Restart
+          </button>
+
           <button
             type="button"
             onClick={() => {
