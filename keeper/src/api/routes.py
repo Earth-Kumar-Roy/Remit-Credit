@@ -1,9 +1,19 @@
+import base64
+import hashlib
+import hmac
+import inspect
+import json
+import time
 from decimal import Decimal
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Header, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field
-from stellar_sdk import Server, StrKey
+from stellar_sdk import Server, StrKey, TransactionEnvelope
+from stellar_sdk.sep.stellar_web_authentication import (
+    build_challenge_transaction,
+    verify_challenge_transaction,
+)
 
 from src.config import get_settings
 from src.db import (
@@ -30,6 +40,122 @@ router = APIRouter()
 
 ID_TO_CAMERA_MAX_DISTANCE = 0.50
 DB_DUPLICATE_FACE_MAX_DISTANCE = 0.45
+
+
+# --- SEP-10 JWT Helpers (HS256 signed by Anchor SEP10_JWT_SECRET) ---
+
+
+def _b64url_encode(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def _b64url_decode(encoded: str) -> bytes:
+    padding = "=" * (-len(encoded) % 4)
+    return base64.urlsafe_b64decode(encoded + padding)
+
+
+def _issue_sep10_jwt(subject_account: str, home_domain: str) -> str:
+    settings = get_settings()
+    now = int(time.time())
+    header = {"alg": "HS256", "typ": "JWT"}
+    payload = {
+        "iss": f"https://{home_domain}/sep10/auth",
+        "sub": subject_account.strip().upper(),
+        "iat": now,
+        "exp": now + 86400,
+    }
+    header_b64 = _b64url_encode(json.dumps(header, separators=(",", ":")).encode("utf-8"))
+    payload_b64 = _b64url_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+    signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
+    sig = hmac.new(
+        settings.SEP10_JWT_SECRET.encode("utf-8"), signing_input, hashlib.sha256
+    ).digest()
+    return f"{header_b64}.{payload_b64}.{_b64url_encode(sig)}"
+
+
+def _verify_sep10_jwt(token: str) -> Dict[str, Any]:
+    settings = get_settings()
+    parts = token.strip().split(".")
+    if len(parts) != 3:
+        raise ValueError("Malformed SEP-10 JWT token.")
+    header_b64, payload_b64, sig_b64 = parts
+    signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
+    expected_sig = hmac.new(
+        settings.SEP10_JWT_SECRET.encode("utf-8"), signing_input, hashlib.sha256
+    ).digest()
+    if not hmac.compare_digest(_b64url_encode(expected_sig), sig_b64):
+        raise ValueError("Invalid SEP-10 JWT signature.")
+    payload = json.loads(_b64url_decode(payload_b64).decode("utf-8"))
+    if int(payload.get("exp", 0)) < int(time.time()):
+        raise ValueError("SEP-10 JWT token has expired.")
+    return payload
+
+
+def _build_sep10_challenge_safe(
+    server_secret: str,
+    client_account_id: str,
+    home_domain: str,
+    web_auth_domain: str,
+    network_passphrase: str,
+    ttl_secs: int,
+) -> str:
+    """Builds a SEP-10 challenge XDR across any installed stellar-sdk version."""
+    sig = inspect.signature(build_challenge_transaction)
+    kwargs: Dict[str, Any] = {
+        "server_secret": server_secret,
+        "client_account_id": client_account_id,
+        "home_domain": home_domain,
+        "web_auth_domain": web_auth_domain,
+        "network_passphrase": network_passphrase,
+    }
+    if "duration_seconds" in sig.parameters:
+        kwargs["duration_seconds"] = ttl_secs
+    elif "timeout" in sig.parameters:
+        kwargs["timeout"] = ttl_secs
+    return build_challenge_transaction(**kwargs)
+
+
+def _verify_sep10_challenge_safe(
+    challenge_transaction: str,
+    server_account_id: str,
+    home_domain: str,
+    web_auth_domain: str,
+    network_passphrase: str,
+) -> str:
+    """Verifies a signed SEP-10 challenge XDR across any installed stellar-sdk version."""
+    sig = inspect.signature(verify_challenge_transaction)
+    kwargs: Dict[str, Any] = {
+        "challenge_transaction": challenge_transaction,
+        "server_account_id": server_account_id,
+        "network_passphrase": network_passphrase,
+    }
+    if "home_domains" in sig.parameters:
+        kwargs["home_domains"] = [home_domain]
+    elif "home_domain" in sig.parameters:
+        kwargs["home_domain"] = home_domain
+    if "web_auth_domain" in sig.parameters:
+        kwargs["web_auth_domain"] = web_auth_domain
+
+    result = verify_challenge_transaction(**kwargs)
+    if isinstance(result, str) and StrKey.is_valid_ed25519_public_key(result):
+        return result.strip().upper()
+
+    envelope = TransactionEnvelope.from_xdr(
+        challenge_transaction, network_passphrase=network_passphrase
+    )
+    client_account = envelope.transaction.source.account_id
+    if client_account == server_account_id:
+        for op in envelope.transaction.operations:
+            if op.source and op.source.account_id != server_account_id:
+                return op.source.account_id
+    return client_account
+
+
+# --- Pydantic Models ---
+
+
+class Sep10ChallengeSubmitRequest(BaseModel):
+    transaction: str = Field(..., min_length=20)
 
 
 class Sep12RegisterRequest(BaseModel):
@@ -115,44 +241,95 @@ def health_check():
         "anchor_public_key": settings.ANCHOR_PUBLIC_KEY,
         "simulator_enabled": settings.ENABLE_TESTNET_SIMULATOR,
         "simulator_max_usdc": settings.SIMULATOR_MAX_USDC,
+        "sep10_enabled": True,
         "sep12_enabled": True,
     }
 
 
-@router.post("/sync")
-def sync_onchain_events(payload: Optional[SyncRequest] = None):
-    """
-    Stateless on-demand keeper & indexer trigger:
-    1. Indexes recent Soroban v3 events
-    2. Checks overdue strikes / 6-strike default bans (for a specific wallet or all borrowers)
-    3. Extends Persistent storage TTLs when running a global sweep
-    """
-    indexed = poll_contract_events()
-    overdue_tx_hash = None
-    slashed_count = 0
+# --- SEP-10 Web Authentication Endpoints ---
 
-    if payload and payload.wallet:
-        wallet = payload.wallet.strip().upper()
-        if StrKey.is_valid_ed25519_public_key(wallet):
-            upsert_tracked_borrower(wallet)
-            if payload.check_overdue:
-                res = enforce_overdue_defaults(target_wallet=wallet)
-                slashed_count = res["slashed"]
-                if res["tx_hashes"]:
-                    overdue_tx_hash = res["tx_hashes"][0]
-    elif payload and payload.check_overdue:
-        res = enforce_overdue_defaults()
-        slashed_count = res["slashed"]
-        if res["tx_hashes"]:
-            overdue_tx_hash = res["tx_hashes"][0]
-        refresh_borrower_ttls()
+
+def _resolve_auth_domain(request: Request, settings, home_domain: Optional[str] = None) -> str:
+    """Resolves the SEP-10 home/web_auth domain safely without hardcoded fallbacks."""
+    raw_host = (
+        home_domain
+        or getattr(settings, "HOME_DOMAIN", None)
+        or request.headers.get("x-forwarded-host")
+        or request.url.hostname
+        or ""
+    ).strip()
+
+    # Handle comma-separated X-Forwarded-Host headers and strip ports
+    domain = raw_host.split(",")[0].strip().split(":", 1)[0].lower()
+
+    if not domain:
+        raise HTTPException(
+            status_code=400,
+            detail="Unable to determine valid home_domain for SEP-10 authentication.",
+        )
+    return domain
+
+
+@router.get("/sep10/auth")
+def get_sep10_challenge(
+    request: Request,
+    account: str = Query(..., min_length=56, max_length=56),
+    home_domain: Optional[str] = Query(default=None),
+):
+    client_account = account.strip().upper()
+    if not StrKey.is_valid_ed25519_public_key(client_account):
+        raise HTTPException(status_code=400, detail="Invalid Stellar client account.")
+
+    settings = get_settings()
+    domain = _resolve_auth_domain(request, settings, home_domain=home_domain)
+    web_auth_domain = getattr(settings, "WEB_AUTH_DOMAIN", None) or domain
+
+    try:
+        challenge_xdr = _build_sep10_challenge_safe(
+            server_secret=settings.ANCHOR_SECRET_KEY.strip(),
+            client_account_id=client_account,
+            home_domain=domain,
+            web_auth_domain=web_auth_domain,
+            network_passphrase=settings.NETWORK_PASSPHRASE,
+            ttl_secs=int(settings.SEP10_CHALLENGE_TTL_SECS),
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400, detail=f"Failed building SEP-10 challenge: {exc}"
+        ) from exc
 
     return {
-        "status": "synced",
-        "indexed_events": indexed,
-        "slashed_count": slashed_count,
-        "overdue_tx_hash": overdue_tx_hash,
+        "transaction": challenge_xdr,
+        "network_passphrase": settings.NETWORK_PASSPHRASE,
     }
+
+
+@router.post("/sep10/auth")
+def verify_sep10_challenge(request: Request, payload: Sep10ChallengeSubmitRequest):
+    settings = get_settings()
+    domain = _resolve_auth_domain(request, settings)
+    web_auth_domain = getattr(settings, "WEB_AUTH_DOMAIN", None) or domain
+
+    try:
+        raw_xdr = payload.transaction.strip()
+        client_account = _verify_sep10_challenge_safe(
+            challenge_transaction=raw_xdr,
+            server_account_id=settings.ANCHOR_PUBLIC_KEY.strip().upper(),
+            home_domain=domain,
+            web_auth_domain=web_auth_domain,
+            network_passphrase=settings.NETWORK_PASSPHRASE,
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400, detail=f"SEP-10 challenge verification failed: {exc}"
+        ) from exc
+
+    token = _issue_sep10_jwt(subject_account=client_account, home_domain=domain)
+    return {"token": token}
+
+
+
+# --- SEP-12 KYC Endpoints ---
 
 
 @router.get("/sep12/customer")
