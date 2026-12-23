@@ -94,7 +94,7 @@ def _gas_get(params: Dict[str, Any]) -> Dict[str, Any]:
     query_params = {**params, "secret": settings.GSHEETS_API_SECRET}
     url = f"{settings.GSHEETS_WEBAPP_URL}?{urllib.parse.urlencode(query_params)}"
     req = urllib.request.Request(url, method="GET")
-    with urllib.request.urlopen(req, timeout=20) as resp:
+    with urllib.request.urlopen(req, timeout=10) as resp:
         data = json.loads(resp.read().decode("utf-8"))
         if not data.get("ok"):
             raise RuntimeError(data.get("error", "Google Apps Script GET failed"))
@@ -110,7 +110,7 @@ def _gas_post(payload: Dict[str, Any]) -> Dict[str, Any]:
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=25) as resp:
+    with urllib.request.urlopen(req, timeout=15) as resp:
         data = json.loads(resp.read().decode("utf-8"))
         if not data.get("ok"):
             raise RuntimeError(data.get("error", "Google Apps Script POST failed"))
@@ -455,7 +455,10 @@ def fetch_recent_events(
         except Exception as exc:
             logger.debug("Could not backfill outgoing remittances for %s: %s", wallet, exc)
 
-    merged.sort(key=lambda item: (int(item.get("ledger") or 0), str(item.get("event_id") or "")), reverse=True)
+    merged.sort(
+        key=lambda item: (int(item.get("ledger") or 0), str(item.get("event_id") or "")),
+        reverse=True,
+    )
     return merged[:limit]
 
 

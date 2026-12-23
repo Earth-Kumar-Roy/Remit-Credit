@@ -1,6 +1,5 @@
 import logging
 import sys
-from contextlib import asynccontextmanager
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
@@ -28,25 +27,18 @@ logger = logging.getLogger("remit_keeper_serverless")
 
 def run_full_keeper_sweep() -> dict:
     """
-    Executes one complete protocol telemetry and maintenance sweep:
-    1. Ensures Google Sheets ledger tabs exist
+    Executes one protocol telemetry and maintenance sweep:
+    1. Ensures Google Sheets ledger connectivity and seeds the indexer cursor
     2. Indexes latest Soroban contract events
-    3. Extends Persistent TTLs and enforces overdue 6-strike defaults / bans on-chain
+    3. Extends Persistent TTLs (best-effort so RPC issues do not fail the tick)
     """
     init_db()
-    poll_contract_events()
-    refresh_borrower_ttls()
-    return {"status": "ok", "sweep": "completed"}
-
-
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
-    logger.info("Serverless keeper cold start — running initial full sweep.")
+    indexed = poll_contract_events()
     try:
-        run_full_keeper_sweep()
+        refresh_borrower_ttls()
     except Exception as exc:
-        logger.warning("Initial cold-start sweep warning: %s", exc)
-    yield
+        logger.warning("TTL refresh warning during sweep: %s", exc)
+    return {"status": "ok", "sweep": "completed", "indexed_events": indexed}
 
 
 tick_router = APIRouter()
@@ -60,7 +52,6 @@ def trigger_keeper_tick():
 app = FastAPI(
     title="RemitCredit Keeper Serverless API",
     version="0.3.0",
-    lifespan=lifespan,
 )
 
 app.add_middleware(

@@ -151,6 +151,25 @@ def _verify_sep10_challenge_safe(
     return client_account
 
 
+def _resolve_auth_domain(request: Request, settings, home_domain: Optional[str] = None) -> str:
+    """Resolves the SEP-10 home/web_auth domain safely without hardcoded fallbacks."""
+    raw_host = (
+        home_domain
+        or getattr(settings, "HOME_DOMAIN", None)
+        or request.headers.get("x-forwarded-host")
+        or request.url.hostname
+        or ""
+    ).strip()
+
+    domain = raw_host.split(",")[0].strip().split(":", 1)[0].lower()
+    if not domain:
+        raise HTTPException(
+            status_code=400,
+            detail="Unable to determine valid home_domain for SEP-10 authentication.",
+        )
+    return domain
+
+
 # --- Pydantic Models ---
 
 
@@ -249,27 +268,6 @@ def health_check():
 # --- SEP-10 Web Authentication Endpoints ---
 
 
-def _resolve_auth_domain(request: Request, settings, home_domain: Optional[str] = None) -> str:
-    """Resolves the SEP-10 home/web_auth domain safely without hardcoded fallbacks."""
-    raw_host = (
-        home_domain
-        or getattr(settings, "HOME_DOMAIN", None)
-        or request.headers.get("x-forwarded-host")
-        or request.url.hostname
-        or ""
-    ).strip()
-
-    # Handle comma-separated X-Forwarded-Host headers and strip ports
-    domain = raw_host.split(",")[0].strip().split(":", 1)[0].lower()
-
-    if not domain:
-        raise HTTPException(
-            status_code=400,
-            detail="Unable to determine valid home_domain for SEP-10 authentication.",
-        )
-    return domain
-
-
 @router.get("/sep10/auth")
 def get_sep10_challenge(
     request: Request,
@@ -327,6 +325,44 @@ def verify_sep10_challenge(request: Request, payload: Sep10ChallengeSubmitReques
     token = _issue_sep10_jwt(subject_account=client_account, home_domain=domain)
     return {"token": token}
 
+
+# --- Keeper & Indexer Endpoints ---
+
+
+@router.post("/sync")
+def sync_onchain_events(payload: Optional[SyncRequest] = None):
+    """
+    Stateless on-demand keeper & indexer trigger:
+    1. Indexes recent Soroban v3 events
+    2. Checks overdue strikes / 6-strike default bans (for a specific wallet or all borrowers)
+    3. Extends Persistent storage TTLs when running a global sweep
+    """
+    indexed = poll_contract_events()
+    overdue_tx_hash = None
+    slashed_count = 0
+
+    if payload and payload.wallet:
+        wallet = payload.wallet.strip().upper()
+        if StrKey.is_valid_ed25519_public_key(wallet):
+            upsert_tracked_borrower(wallet)
+            if payload.check_overdue:
+                res = enforce_overdue_defaults(target_wallet=wallet)
+                slashed_count = res["slashed"]
+                if res["tx_hashes"]:
+                    overdue_tx_hash = res["tx_hashes"][0]
+    elif payload and payload.check_overdue:
+        res = enforce_overdue_defaults()
+        slashed_count = res["slashed"]
+        if res["tx_hashes"]:
+            overdue_tx_hash = res["tx_hashes"][0]
+        refresh_borrower_ttls()
+
+    return {
+        "status": "synced",
+        "indexed_events": indexed,
+        "slashed_count": slashed_count,
+        "overdue_tx_hash": overdue_tx_hash,
+    }
 
 
 # --- SEP-12 KYC Endpoints ---

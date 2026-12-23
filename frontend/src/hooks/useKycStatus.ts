@@ -43,6 +43,17 @@ interface CachedKycEntry {
 const memoryKycCache = new Map<string, CachedKycEntry>();
 const inflightKycRequests = new Map<string, Promise<CachedKycEntry>>();
 
+async function safeReadJson(res: Response): Promise<Record<string, any>> {
+  const text = await res.text();
+  try {
+    return text ? (JSON.parse(text) as Record<string, any>) : {};
+  } catch {
+    throw new Error(
+      `Server error (${res.status}): ${text.slice(0, 120) || 'Invalid JSON response'}`
+    );
+  }
+}
+
 async function fetchKycFromKeeper(wallet: string): Promise<CachedKycEntry> {
   const existing = inflightKycRequests.get(wallet);
   if (existing) return existing;
@@ -52,14 +63,14 @@ async function fetchKycFromKeeper(wallet: string): Promise<CachedKycEntry> {
     url.searchParams.set('wallet', wallet);
 
     const res = await fetch(url.toString());
-    const json = await res.json();
+    const json = await safeReadJson(res);
     if (!res.ok) {
       throw new Error(json.detail || `KYC check failed (${res.status})`);
     }
 
     const entry: CachedKycEntry = {
       status: (json.kyc_status || 'UNVERIFIED') as KycStanding,
-      record: json.record || null,
+      record: (json.record || null) as KycCustomerRecord | null,
       fetchedAt: Date.now(),
     };
     memoryKycCache.set(wallet, entry);
@@ -101,7 +112,11 @@ export function useKycStatus() {
         setStatus(memEntry.status);
         setRecord(memEntry.record);
         // Skip redundant network hit if verified within last 2 minutes unless forced
-        if (!forceRefresh && memEntry.status === 'VERIFIED' && Date.now() - memEntry.fetchedAt < 120_000) {
+        if (
+          !forceRefresh &&
+          memEntry.status === 'VERIFIED' &&
+          Date.now() - memEntry.fetchedAt < 120_000
+        ) {
           setIsLoading(false);
           return;
         }
@@ -173,9 +188,9 @@ export function useKycStatus() {
           }),
         });
 
-        const json = await res.json();
+        const json = await safeReadJson(res);
         if (!res.ok) {
-          throw new Error(json.detail || 'SEP-12 KYC verification failed.');
+          throw new Error(json.detail || `SEP-12 KYC verification failed (${res.status}).`);
         }
 
         const immediateStatus = (json.kyc_status || 'VERIFIED') as KycStanding;
