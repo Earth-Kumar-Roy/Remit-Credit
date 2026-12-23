@@ -17,7 +17,9 @@ export type AppPage =
   | 'pool'
   | 'history'
   | 'kyc'
-  | 'status';
+  | 'status'
+  | 'sep38'
+  | 'sep31-payloads';
 
 interface WalletContextValue {
   address: string | null;
