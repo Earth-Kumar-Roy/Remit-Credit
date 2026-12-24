@@ -1,26 +1,35 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=venom&height=300&color=0:020617,35:0f172a,70:0e7490,100:6366f1&text=RemitCredit&fontSize=92&fontColor=e0f2fe&fontAlignY=40&stroke=22d3ee&strokeWidth=2&animation=fadeIn&desc=Soroban%20v3%20%E2%80%A2%20Cash-Flow%20Credit%20Infrastructure%20Layer&descSize=22&descAlignY=64&descColor=a5f3fc" alt="RemitCredit Banner" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&height=270&color=0:0891b2,50:6366f1,100:a855f7&text=RemitCredit&fontSize=80&fontColor=ffffff&fontAlignY=36&animation=fadeIn&desc=Soroban%20v3%20%E2%80%A2%20Cash-Flow%20Credit%20Infrastructure%20Layer&descSize=22&descAlignY=58&descColor=ffffff" alt="RemitCredit Banner" width="100%"/>
+
+<img src="https://raw.githubusercontent.com/Earth-Kumar-Roy/Remit-Credit/main/frontend/public/Logo.png" alt="RemitCredit Logo" width="170"/>
 
 <a href="https://remit-credit-ghnu.vercel.app/">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=24&duration=3200&pause=900&color=22D3EE&center=true&vCenter=true&width=900&height=60&lines=Verified+Cash+Flows.+Auditable+Credit.+Financial+Inclusion.;Establishing+Creditworthiness+Through+Verified+Behavior;ERC-4626+Liquidity+Vault+%2B+First-Loss+Backstop+Reserve;1+Human+%3D+1+Credit+Vault+(SEP-12+Nullifier)" alt="Typing SVG" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=22&duration=3200&pause=900&color=8B5CF6&center=true&vCenter=true&width=900&height=60&lines=Verified+Cash+Flows.+Auditable+Credit.+Financial+Inclusion.;Establishing+Creditworthiness+Through+Verified+Behavior;1+Human+%3D+1+Wallet+%E2%80%94+OCR+%2B+Liveness+KYC;ERC-4626+Liquidity+Vault+%2B+First-Loss+Backstop+Reserve;Now+Building+%E2%80%94+Part+of+Stellar+India+Launchpad" alt="Typing SVG" />
 </a>
 
 <br/>
 
-<a href="https://remit-credit-ghnu.vercel.app/"><img src="https://img.shields.io/badge/%E2%96%B6%20LAUNCH%20LIVE%20APP-remit--credit--ghnu.vercel.app-22d3ee?style=for-the-badge&logo=vercel&logoColor=white&labelColor=0f172a" alt="Live App"/></a>
+<a href="https://remit-credit-ghnu.vercel.app/"><img src="https://img.shields.io/badge/%E2%96%B6%20LAUNCH-Live%20App-0891b2?style=for-the-badge&logo=vercel&logoColor=white&labelColor=475569" alt="Live App"/></a>
+<a href="https://youtu.be/WWhsWBPeu9E"><img src="https://img.shields.io/badge/%E2%96%B6%20WATCH-Demo%20Video-ef4444?style=for-the-badge&logo=youtube&logoColor=white&labelColor=475569" alt="Demo Video"/></a>
+<a href="https://github.com/Earth-Kumar-Roy/Remit-Credit/tree/main/public/evidence/"><img src="https://img.shields.io/badge/EVIDENCE-Deliverables%20%26%20Data-10b981?style=for-the-badge&logo=github&logoColor=white&labelColor=475569" alt="Evidence"/></a>
 
 <br/><br/>
 
-<img src="https://img.shields.io/badge/Stellar-Testnet-7c3aed?style=for-the-badge&logo=stellar&logoColor=white&labelColor=0f172a" alt="Stellar"/>
-<img src="https://img.shields.io/badge/Soroban-Smart%20Contracts-f59e0b?style=for-the-badge&logo=rust&logoColor=white&labelColor=0f172a" alt="Soroban"/>
-<img src="https://img.shields.io/badge/Rust-Soroban%20SDK-f97316?style=for-the-badge&logo=rust&logoColor=white&labelColor=0f172a" alt="Rust"/>
-<img src="https://img.shields.io/badge/ERC--4626-Vault%20Shares-38bdf8?style=for-the-badge&labelColor=0f172a" alt="ERC-4626"/>
+<img src="https://img.shields.io/badge/PART%20OF-Stellar%20India%20Launchpad-8b5cf6?style=for-the-badge&logo=stellar&logoColor=white&labelColor=475569" alt="Stellar India Launchpad"/>
+<img src="https://img.shields.io/badge/STATUS-Building%20Product-f59e0b?style=for-the-badge&labelColor=475569" alt="Building Product"/>
 
-<img src="https://img.shields.io/badge/SEP--12-KYC%20Nullifier-10b981?style=for-the-badge&labelColor=0f172a" alt="SEP-12"/>
-<img src="https://img.shields.io/badge/SEP--31-Cross--Border-818cf8?style=for-the-badge&labelColor=0f172a" alt="SEP-31"/>
-<img src="https://img.shields.io/badge/USDC-7--Decimal%20SAC-2775ca?style=for-the-badge&logo=circle&logoColor=white&labelColor=0f172a" alt="USDC"/>
-<img src="https://img.shields.io/badge/Underwriting-50%25%20Rolling%20LTV-ef4444?style=for-the-badge&labelColor=0f172a" alt="50% LTV"/>
+<br/><br/>
+
+<img src="https://img.shields.io/badge/Stellar-Testnet-7c3aed?style=for-the-badge&logo=stellar&logoColor=white&labelColor=475569" alt="Stellar"/>
+<img src="https://img.shields.io/badge/Soroban-Smart%20Contracts-d97706?style=for-the-badge&logo=rust&logoColor=white&labelColor=475569" alt="Soroban"/>
+<img src="https://img.shields.io/badge/Rust-Soroban%20SDK-ea580c?style=for-the-badge&logo=rust&logoColor=white&labelColor=475569" alt="Rust"/>
+<img src="https://img.shields.io/badge/ERC--4626-Vault%20Shares-0284c7?style=for-the-badge&labelColor=475569" alt="ERC-4626"/>
+
+<img src="https://img.shields.io/badge/SEP--12-OCR%20%2B%20Liveness%20KYC-059669?style=for-the-badge&labelColor=475569" alt="SEP-12"/>
+<img src="https://img.shields.io/badge/SEP--31-Cross--Border-6366f1?style=for-the-badge&labelColor=475569" alt="SEP-31"/>
+<img src="https://img.shields.io/badge/USDC-7--Decimal%20SAC-2775ca?style=for-the-badge&logo=circle&logoColor=white&labelColor=475569" alt="USDC"/>
+<img src="https://img.shields.io/badge/Underwriting-50%25%20Rolling%20LTV-dc2626?style=for-the-badge&labelColor=475569" alt="50% LTV"/>
 
 <br/>
 
@@ -28,10 +37,9 @@
 <img src="https://img.shields.io/badge/Vite-Build-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite"/>
 <img src="https://img.shields.io/badge/TypeScript-Client-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript"/>
 <img src="https://img.shields.io/badge/FastAPI-Keeper-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI"/>
-<img src="https://img.shields.io/badge/Google%20Apps%20Script-Bridge-4285f4?style=flat-square&logo=google&logoColor=white" alt="Google Apps Script"/>
-<img src="https://img.shields.io/badge/Google%20Sheets-Audit%20Ledger-34a853?style=flat-square&logo=googlesheets&logoColor=white" alt="Google Sheets"/>
-<img src="https://img.shields.io/badge/Vercel-Serverless-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel"/>
-<img src="https://img.shields.io/badge/Freighter-Wallet-111827?style=flat-square&logo=stellar&logoColor=white" alt="Freighter"/>
+<img src="https://img.shields.io/badge/Database-IST%20Audit%20Ledger-0ea5e9?style=flat-square&logoColor=white" alt="Database"/>
+<img src="https://img.shields.io/badge/Vercel-Serverless-64748b?style=flat-square&logo=vercel&logoColor=white" alt="Vercel"/>
+<img src="https://img.shields.io/badge/Freighter-Wallet-6b7280?style=flat-square&logo=stellar&logoColor=white" alt="Freighter"/>
 
 <br/><br/>
 
@@ -43,14 +51,18 @@ on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
 
 </div>
 
-<img src="https://capsule-render.vercel.app/api?type=rect&height=3&color=gradient&customColorList=0,2,12,20,24" width="100%" alt="divider"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&height=4&color=0:0891b2,50:6366f1,100:a855f7" width="100%" alt="divider"/>
 
 <!-- ═══════════════════════════ NAV ═══════════════════════════ -->
 <div align="center">
 
+[**Launchpad**](#-stellar-india-launchpad) &nbsp;•&nbsp;
 [**Overview**](#-brief-overview) &nbsp;•&nbsp;
+[**Demo**](#-demo-video) &nbsp;•&nbsp;
+[**Evidence**](#-deliverables--evidence) &nbsp;•&nbsp;
+[**How to Use**](#-how-to-use) &nbsp;•&nbsp;
 [**Tech Stack**](#-complete-technology-stack) &nbsp;•&nbsp;
-[**SEP & Sheets Data**](#-sep-12--sep-31-standards--google-sheets-schema) &nbsp;•&nbsp;
+[**KYC & Data**](#-sep-12--sep-31-standards--data-handling) &nbsp;•&nbsp;
 [**Web App Modules**](#-web-application-modules) &nbsp;•&nbsp;
 [**Problem → Solution**](#-uniqueness-problem--solution) &nbsp;•&nbsp;
 [**Workflow**](#-workflow) &nbsp;•&nbsp;
@@ -64,7 +76,7 @@ on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
 
 </div>
 
-<img src="https://capsule-render.vercel.app/api?type=rect&height=3&color=gradient&customColorList=0,2,12,20,24" width="100%" alt="divider"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&height=4&color=0:0891b2,50:6366f1,100:a855f7" width="100%" alt="divider"/>
 
 ## ⚡ Protocol at a Glance
 
@@ -85,19 +97,99 @@ on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
 
 ---
 
+## 🌟 Stellar India Launchpad
+
+<div align="center">
+
+<img src="https://img.shields.io/badge/PART%20OF-Stellar%20India%20Launchpad-8b5cf6?style=for-the-badge&logo=stellar&logoColor=white&labelColor=475569" alt="Stellar India Launchpad"/>
+
+</div>
+
+> [!NOTE]
+> **RemitCredit is now a building product** and is part of the **Stellar India Launchpad**. It is actively being built on Stellar Soroban, with the live app running on Stellar Testnet.
+
+| | |
+| :-- | :-- |
+| 🏗️ **Status** | Building product |
+| 🌟 **Program** | Stellar India Launchpad |
+| 🌍 **Network** | Stellar Testnet (`Test SDF Network ; September 2015`) |
+
+---
+
 ## 🌐 Brief Overview
 
-**RemitCredit** is an open **financial infrastructure layer** built on **Stellar Soroban** that allows remittance-dependent households and micro-entrepreneurs to establish auditable creditworthiness through verified financial behavior. Rather than requiring locked crypto collateral or traditional bank credit scores, RemitCredit indexes **SEP-31** cross-border remittance velocity and cash-flow consistency (Coefficient of Variation) on-chain, underwriting accessible USDC credit lines while safeguarding Liquidity Providers (LPs) through a self-funded **First-Loss Backstop Reserve**, **ERC-4626 pro-rata vault shares**, **SEP-12 Sybil-resistant identity nullifiers**, and an **atomic repayment waterfall**.
+**RemitCredit** is an open **financial infrastructure layer** built on **Stellar Soroban** that allows remittance-dependent households and micro-entrepreneurs to establish auditable creditworthiness through verified financial behavior. Rather than requiring locked crypto collateral or traditional bank credit scores, RemitCredit indexes **SEP-31** cross-border remittance velocity and cash-flow consistency (Coefficient of Variation) on-chain, underwriting accessible USDC credit lines while safeguarding Liquidity Providers (LPs) through a self-funded **First-Loss Backstop Reserve**, **ERC-4626 pro-rata vault shares**, **SEP-12 Sybil-resistant identity nullifiers** (document OCR + liveness verified), and an **atomic repayment waterfall**.
 
 | | Detail |
 | :-- | :-- |
 | 🚀 **Live Production App** | [https://remit-credit-ghnu.vercel.app/](https://remit-credit-ghnu.vercel.app/) |
+| 🎬 **Demo Video** | [https://youtu.be/WWhsWBPeu9E](https://youtu.be/WWhsWBPeu9E) |
+| 🧾 **Deliverables & Evidence** | [`public/evidence/`](https://github.com/Earth-Kumar-Roy/Remit-Credit/tree/main/public/evidence/) |
+| 🌟 **Program** | Stellar India Launchpad (building product) |
 | 🌍 **Network** | Stellar Testnet (`Test SDF Network ; September 2015`) |
 | 💵 **Settlement Asset** | 7-Decimal USDC Stellar Asset Contract (`CDUIQMEIO3VBVUPJUCI47XRJGNW5D2LX5PJJML23DUALE3B4AC5UZTRK`) |
 | 🏦 **Wrapped Asset Issuer** | `GBDDZTMZ34KYWVULUZOOR4FSDBHWUEPV3TIPO5FQ4HRRBE75UWB3AVUQ` (`USDC`) |
 | 🦀 **Smart Contract** | Rust / Soroban SDK (`CCPRKASCF2M3SQ5XKK323KF4WKJ32IHIDAM6D75D5EMH6S6JM7KKT46P`) |
-| 🗄️ **Audit & Registry Store** | Google Sheets via Google Apps Script Serverless Bridge |
+| 🗄️ **Audit Store** | Database (IST-timestamped event ledger; no KYC data is stored) |
 | 📸 **Product Screenshots** | [View UI & App Screenshots](https://github.com/Earth-Kumar-Roy/Remit-Credit/tree/main/frontend/public/Product%20Screenshots) |
+
+---
+
+## 🎬 Demo Video
+
+<div align="center">
+
+<a href="https://youtu.be/WWhsWBPeu9E">
+  <img src="https://img.youtube.com/vi/WWhsWBPeu9E/maxresdefault.jpg" alt="RemitCredit Full Demo Video" width="720"/>
+</a>
+
+<br/>
+
+<a href="https://youtu.be/WWhsWBPeu9E"><img src="https://img.shields.io/badge/%E2%96%B6%20WATCH-Full%20RemitCredit%20Demo-ef4444?style=for-the-badge&logo=youtube&logoColor=white&labelColor=475569" alt="Watch Demo"/></a>
+
+</div>
+
+---
+
+## 🧾 Deliverables & Evidence
+
+All deliverables and their supporting data evidences are collected in the evidence folder of the repository.
+
+<div align="center">
+
+<a href="https://github.com/Earth-Kumar-Roy/Remit-Credit/tree/main/public/evidence/"><img src="https://img.shields.io/badge/OPEN-Evidence%20Folder-10b981?style=for-the-badge&logo=github&logoColor=white&labelColor=475569" alt="Evidence Folder"/></a>
+
+</div>
+
+| | |
+| :-- | :-- |
+| 📁 **Folder** | [`public/evidence/`](https://github.com/Earth-Kumar-Roy/Remit-Credit/tree/main/public/evidence/) |
+| 📦 **Contents** | Deliverables & data evidences for RemitCredit |
+
+---
+
+## 🚀 How to Use
+
+> [!IMPORTANT]
+> **KYC enforces 1 Human = 1 Wallet.** Complete KYC (document OCR + liveness) after minting. A verified human can bind only one wallet, so the same person cannot register a second wallet.
+
+```text
+ [1] CONNECT  ──►  [2] FAUCET  ──►  [3] KYC  ──►  [4] REMIT / LP  ──►  [5] BORROW / EARN
+   Freighter       Trustline +      OCR + Live-      Send ≥ 100 USDC      Credit line or
+   on Testnet      2,000 USDC       ness · 1 Human   or deposit ≥ 100     LP yield
+                                    = 1 Wallet       USDC
+```
+
+| Step | Action | What Happens |
+| :-: | :-- | :-- |
+| **1** | **Connect Freighter** | Open the [live app](https://remit-credit-ghnu.vercel.app/), switch Freighter to **Stellar Testnet**, and connect your wallet. |
+| **2** | **Mint 2,000 USDC (front page)** | On the front page, first **add the USDC trustline**, then **mint**. The faucet runs in the frontend and mints **2,000.00 Testnet USDC** (`20,000,000,000` stroops) to your wallet. |
+| **3** | **Complete KYC** | Scan your ID with **document OCR** and pass the **liveness check**. A salted SHA-256 nullifier is registered on Soroban, **enforcing 1 Human = 1 Wallet**. No KYC data is stored in the database. |
+| **4** | **Pick your role** | **Borrower:** receive remittances (`≥ 100 USDC` each) to build `≥ 3` verified cycles. **LP:** deposit `≥ 100 USDC` into the ERC-4626 vault. Roles are mutually exclusive while a loan or LP shares are open. |
+| **5** | **Borrow, repay or earn** | Borrowers draw credit over a fixed 30-day maturity and repay through the 40/60 waterfall or `repay_loan()`. LPs earn **80%** of all loan fees. Your history appears in IST with CSV export. |
+
+> [!TIP]
+> The trustline must exist **before** minting, otherwise Soroban returns `Error(Contract, #13)` (`TrustLineMissing`). If the trustline transaction fails on a brand-new wallet, fund the account with Testnet XLM first (Friendbot).
 
 ---
 
@@ -106,41 +198,44 @@ on <b>Stellar Soroban</b> &nbsp;·&nbsp; <b>SEP-12 &amp; SEP-31 Native</b>
 | Layer | Technologies | Role in Infrastructure |
 | :--- | :--- | :--- |
 | **Smart Contracts** | **Rust**, **Soroban SDK**, **Stellar Asset Contract (SAC)** | Deterministic cash-flow underwriting, ERC-4626 pro-rata LP vault accounting, atomic 40/60 remittance waterfall, and 6-strike default enforcement. |
-| **Frontend Client** | **React 18**, **Vite**, **TypeScript**, **Tailwind CSS** | High-speed single-page institutional console with interactive underwriting simulators, real-time RPC state polling, and wallet-scoped ledgers. |
+| **Frontend Client** | **React 18**, **Vite**, **TypeScript**, **Tailwind CSS** | High-speed single-page institutional console with a front-page USDC faucet, OCR + liveness KYC, interactive underwriting simulators, real-time RPC state polling, and wallet-scoped ledgers. |
 | **Wallet & SDK** | **Freighter API**, **`@stellar/stellar-sdk`**, **Generated TS Bindings** | Non-custodial XDR transaction construction, RPC simulation, and browser-based transaction signing on Stellar Testnet. |
 | **Serverless Keeper** | **Python 3.12**, **FastAPI**, **Uvicorn**, **Vercel Functions** | On-demand `/api/tick` event indexer, Coefficient of Variation (CoV) financial risk modeler, TTL keepalive runner, and overdue strike enforcer. |
-| **Persistence & Audit** | **Google Apps Script**, **Google Sheets** | Zero-SQLite cloud registry and immutable IST-timestamped ledger for SEP-12 KYC nullifier mappings, dual IN/OUT remittance streams, and CSV auditing. |
+| **Persistence & Audit** | **Database** | IST-timestamped ledger for dual IN/OUT remittance streams and protocol events, with CSV auditing. No KYC data is stored. |
 
 ---
 
-## 🔌 SEP-12 & SEP-31 Standards & Google Sheets Schema
+## 🔌 SEP-12 & SEP-31 Standards & Data Handling
 
-RemitCredit natively implements Stellar Ecosystem Proposals (**SEP-12** and **SEP-31**) paired with a serverless **Google Apps Script + Google Sheets** persistence bridge so regulated Anchors, liquidity providers, and auditors can verify compliance without exposing raw Personally Identifiable Information (PII) on-chain.
+RemitCredit natively implements Stellar Ecosystem Proposals (**SEP-12** and **SEP-31**) with a **database-backed audit ledger**, so regulated Anchors, liquidity providers, and auditors can verify compliance without exposing raw Personally Identifiable Information (PII) on-chain. **No KYC data is stored in the database.**
 
-### 🪪 SEP-12 Customer KYC & Identity Nullifier Data (`POST & GET /api/sep12/customer`)
+### 🪪 SEP-12 Customer KYC: OCR, Liveness & Identity Nullifier (`POST & GET /api/sep12/customer`)
 
-- **Off-Chain Attestation & Zero-PII Hashing:** When a user submits KYC metadata (`full_name`, `email`, `country_code`, `id_type`, `id_number`), the Anchor normalizes the government ID and computes a salted SHA-256 32-byte nullifier:
-  ```text
-  kyc_nullifier = SHA256(SEP12_KYC_SALT : country_code : id_type : normalized_id)
-  ```
-- **On-Chain Binding:** The Anchor signs and submits `register_kyc(anchor, beneficiary, kyc_nullifier)` to Soroban, enforcing **1 Human = 1 Credit Vault** and preventing multi-wallet Sybil farming.
-- **Google Sheets `Registrations` Tab Schema:**
+| Stage | What Happens |
+| :-: | :-- |
+| **1. Document OCR** | The identity document is read with OCR (`frontend/src/utils/kycOcrPage.ts`). |
+| **2. Liveness Model** | A liveness verification model confirms that a real, live person is present (anti-spoofing) before registration can continue. |
+| **3. Zero-PII Hashing** | The Anchor normalizes the government ID and computes a salted SHA-256 32-byte nullifier. |
+| **4. On-Chain Binding** | The Anchor signs and submits `register_kyc(anchor, beneficiary, kyc_nullifier)` to Soroban. |
+| **5. 1 Human = 1 Wallet** | Nullifier uniqueness is enforced on-chain, preventing multi-wallet Sybil farming. |
 
-| Column | Field | Description |
-| :--- | :--- | :--- |
-| `wallet_address` | Stellar Public Key (`G...`) | Primary lookup key for Freighter wallet standing (`UNVERIFIED`, `VERIFIED`, `BANNED`). |
-| `kyc_nullifier` | 64-char Hex SHA-256 | Salted cryptographic hash matching the on-chain `KycNullifier` ledger entry. |
-| `full_name` / `email` | Off-chain Anchor Metadata | Stored strictly off-chain in the Anchor's permissioned registry. |
-| `country_code` / `id_type` | ISO-3166 & Document Type | e.g., `IN` / `US` / `PH` and `PASSPORT` / `NATIONAL_ID` / `TAX_ID`. |
-| `masked_id` | Redacted Identifier | Masked string (e.g., `XXXX-XXXX-4821`)—raw ID numbers are never persisted. |
-| `credit_tier` / `default_count` | Underwriting State | Mirrors live Soroban tier (`0`–`4`) and overdue strike count (`0`–`6`). |
-| `onchain_tx_hash` | Stellar Transaction Hash | Verifiable Stellar Expert proof of `register_kyc` execution. |
-| `registered_at_ist` | `DD-MM-YYYY HH:MM:SS IST` | Indian Standard Time audit timestamp. |
+```text
+kyc_nullifier = SHA256(SEP12_KYC_SALT : country_code : id_type : normalized_id)
+```
+
+#### 🔒 KYC Data Handling
+
+| Data | Handling |
+| :-- | :-- |
+| **Government ID / document data** | Used only to derive the nullifier. **Not stored in the database** and never written to Stellar. |
+| **Liveness result** | Used only to gate registration. **Not stored in the database.** |
+| **Salted SHA-256 nullifier** | Stored **on-chain only** (`KycNullifier` ledger entry). |
+| **Wallet standing & credit state** | Read live from Soroban (`UNVERIFIED`, `VERIFIED`, `BANNED`; tier `0`–`4`; overdue strikes `0`–`6`). |
 
 ### 🌍 SEP-31 Cross-Border Direct Payment Data (`POST /api/webhook/sep31` & `send_remittance`)
 
 - **Cross-Border Settlement Payload:** Supports international Anchor corridors (`sender_id`, `receiver_id`, `beneficiary_wallet`, `net_usdc_amount`, `corridor_ref`) with idempotent transaction deduplication.
-- **Google Sheets `Transactions` Tab Schema (Dual-Entry IST Audit Ledger):** Every `RemittanceLogged` on-chain event is indexed by `keeper/src/jobs/event_indexer.py` into two wallet-scoped rows (`REMITTANCE_IN` for the recipient and `REMITTANCE_OUT` for the sender):
+- **Database `Transactions` Ledger (Dual-Entry IST Audit Ledger):** Every `RemittanceLogged` on-chain event is indexed by `keeper/src/jobs/event_indexer.py` into two wallet-scoped rows (`REMITTANCE_IN` for the recipient and `REMITTANCE_OUT` for the sender):
 
 | Column | Field | Description |
 | :--- | :--- | :--- |
@@ -157,12 +252,12 @@ RemitCredit natively implements Stellar Ecosystem Proposals (**SEP-12** and **SE
 
 The React + TypeScript frontend (`frontend/src/pages/`) exposes **7 specialized operational views** synchronized with Soroban RPC and the FastAPI Keeper:
 
-1. **Overview (`LandingPage.tsx`):** Institutional product showcase featuring an interactive 2-page live pool ledger, click-to-unpack atomic waterfall settlement crate, 3 cryptographic underwriting pillars, and an algorithmic credit capacity simulator.
+1. **Overview (`LandingPage.tsx`):** Institutional product showcase featuring the front-page Testnet USDC faucet (add trustline, then mint 2,000 USDC), an interactive 2-page live pool ledger, click-to-unpack atomic waterfall settlement crate, 3 cryptographic underwriting pillars, and an algorithmic credit capacity simulator.
 2. **Send Remittance (`SendRemittancePage.tsx`):** Exact-delivery SEP-31 cross-border settlement console (`≥ 100.00 USDC`) with live gross-debit quotation (`ceil(net * 10000 / 9800)`), Backstop fee preview, and integrated Anchor Corridor Simulator (`AnchorSimulator.tsx`).
 3. **Credit Vault (`BorrowerDashboardPage.tsx`):** Displays the borrower's rolling 8-inflow Credit Score Gauge (250–850 scale + Coefficient of Variation consistency grade), drawable credit limit (50% LTV), active loan maturity countdown, manual `repay_loan()` controls, and 6-strike rehabilitation workflow.
 4. **Liquidity Pool (`LiquidityPoolPage.tsx`):** ERC-4626 pro-rata share vault interface (`≥ 100.00 USDC` deposit minimum) displaying total TVL, available idle liquidity, accrued 80% fee yield, First-Loss Backstop reserve coverage metrics, and pro-rata share withdrawals.
-5. **Account History (`AccountHistoryPage.tsx`):** Privacy-scoped transaction ledger powered by Google Sheets + Soroban event indexing in IST (`DD-MM-YYYY HH:MM:SS IST`), complete with event filtering, Stellar Expert links, and one-click CSV export.
-6. **SEP-12 KYC (`KycVerificationPage.tsx`):** Identity attestation portal that generates the salted SHA-256 nullifier off-chain and binds the user's wallet on Soroban with instant in-memory session caching.
+5. **Account History (`AccountHistoryPage.tsx`):** Privacy-scoped transaction ledger powered by the database + Soroban event indexing in IST (`DD-MM-YYYY HH:MM:SS IST`), complete with event filtering, Stellar Expert links, and one-click CSV export.
+6. **SEP-12 KYC (`KycVerificationPage.tsx`):** Identity attestation portal with document OCR (`kycOcrPage.ts`) and a liveness verification model. It generates the salted SHA-256 nullifier and binds the user's wallet on Soroban (**1 Human = 1 Wallet**) with instant in-memory session caching. No KYC data is stored in the database.
 7. **Protocol Status (`ProtocolStatusPage.tsx`):** Live governance constants, cohort default probability & backstop stress telemetry (`/api/risk/protocol`), Keeper sync status, and copyable PowerShell Stellar CLI 3-wallet trustline & SAC minting commands.
 
 ---
@@ -178,7 +273,9 @@ The React + TypeScript frontend (`frontend/src/pages/`) exposes **7 specialized 
   - **Liquidity Pool Supply (`provide_liquidity`):** Minimum **100.00 USDC** per LP deposit.
 - 🔀 **Mutual-Exclusion Role Guard:** Active Liquidity Providers cannot draw loans while holding LP shares, and borrowers with an open loan obligation cannot deposit into the LP vault until settled.
 - 🕵️ **Wallet-Scoped Privacy & Auditability:** All account ledgers, remittance streams, and LP flow histories remain hidden when disconnected and scope strictly to the connected Freighter public key in Indian Standard Time (IST).
-- 🧬 **Zero-PII Identity Attestation:** Raw government IDs never touch Google Sheets or Stellar; only a deterministic salted SHA-256 32-byte nullifier is stored on-chain (`1 Human = 1 Credit Vault`).
+- 🧬 **Zero-PII Identity Attestation:** Raw government IDs are never stored in the database or on Stellar; only a deterministic salted SHA-256 32-byte nullifier is stored on-chain (`1 Human = 1 Credit Vault`).
+- 🧍 **Liveness-Gated 1 Human = 1 Wallet:** KYC combines document OCR with a liveness verification model, and nullifier uniqueness enforces one wallet per human.
+- 🗄️ **No KYC Data in the Database:** KYC data is never persisted in the database.
 
 ---
 
@@ -206,10 +303,11 @@ The React + TypeScript frontend (`frontend/src/pages/`) exposes **7 specialized 
   ```text
   gross = ceil(targetNet * 10,000 / 9,800)
   ```
+- 🧍 **Liveness-Verified, Zero-Retention KYC:** Document OCR plus a liveness model gate registration, the salted nullifier enforces **1 Human = 1 Wallet**, and no KYC data is stored in the database.
 - 🚨 **6-Strike Overdue Guard & LP-First Rehabilitation:** Overdue loans accrue `+2.5%` per elapsed period up to 6 strikes before `slash_default` suspends the wallet and SEP-12 nullifier. Rehabilitating a suspended account (`debt + 50% penalty`) reimburses LPs **first** (principal + 100% of strike fees) before replenishing the Backstop.
-- 🤖 **Zero-Idle-Cost Serverless Keeper:** Driven on-demand via Vercel `/api/tick` whenever a user opens or interacts with the dApp (plus a daily `0 0 * * *` Vercel Hobby cron fallback), indexing Soroban events to Google Sheets, extending Persistent ledger TTLs, and enforcing overdue defaults without requiring an always-on VM.
+- 🤖 **Zero-Idle-Cost Serverless Keeper:** Driven on-demand via Vercel `/api/tick` whenever a user opens or interacts with the dApp (plus a daily `0 0 * * *` Vercel Hobby cron fallback), indexing Soroban events to the database, extending Persistent ledger TTLs, and enforcing overdue defaults without requiring an always-on VM.
 
-<img src="https://capsule-render.vercel.app/api?type=rect&height=3&color=gradient&customColorList=0,2,12,20,24" width="100%" alt="divider"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&height=4&color=0:0891b2,50:6366f1,100:a855f7" width="100%" alt="divider"/>
 
 ## 🔄 Workflow
 
@@ -218,9 +316,9 @@ The React + TypeScript frontend (`frontend/src/pages/`) exposes **7 specialized 
 <td width="6%" align="center"><h2>01</h2></td>
 <td>
 
-### 🪪 Wallet Connection & SEP-12 KYC Binding
-- User connects **Freighter** on Stellar Testnet; `useKycStatus` immediately queries `/api/sep12/customer` with in-memory session caching.
-- If unverified, the user submits identity details off-chain to the Anchor, which computes `SHA256(salt : country : id_type : normalized_id)`, logs the masked record to Google Sheets via Google Apps Script, and invokes `register_kyc(anchor, beneficiary, nullifier)` on Soroban.
+### 🪪 Wallet Connection, Faucet & SEP-12 KYC Binding
+- User connects **Freighter** on Stellar Testnet; on the front page, adds the USDC trustline and mints **2,000 USDC**. `useKycStatus` immediately queries `/api/sep12/customer` with in-memory session caching.
+- If unverified, the user completes document OCR and the liveness check. The Anchor computes `SHA256(salt : country : id_type : normalized_id)` and invokes `register_kyc(anchor, beneficiary, nullifier)` on Soroban, **enforcing 1 Human = 1 Wallet**. No KYC data is stored in the database.
 
 </td>
 </tr>
@@ -303,24 +401,26 @@ Credit Limit = min( Rolling 8-Inflow Average x 50% ,  Tier Hard Cap ,  Available
 | **Overdue Strike Penalty** | **+2.50%** per period | Up to **6 strikes**; Strike 6 triggers `slash_default` & wallet/nullifier ban |
 | **Account Rehabilitation Cure** | **Debt + 50.0% Penalty** | Reimburses LPs **first** (principal + 100% strike fees), remainder to Backstop |
 
-<img src="https://capsule-render.vercel.app/api?type=rect&height=3&color=gradient&customColorList=0,2,12,20,24" width="100%" alt="divider"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&height=4&color=0:0891b2,50:6366f1,100:a855f7" width="100%" alt="divider"/>
 
 ## 🗺️ Flowchart 1 — Color-Coded Protocol Lifecycle
 
 ```mermaid
 flowchart TD
-    %% Color Definitions
-    classDef userNode fill:#0f172a,stroke:#22d3ee,stroke-width:2px,color:#e0f2fe
-    classDef kycNode fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5
-    classDef remitNode fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#eef2ff
-    classDef sorobanNode fill:#451a03,stroke:#f59e0b,stroke-width:2px,color:#fef3c7
-    classDef splitGood fill:#065f46,stroke:#34d399,stroke-width:2px,color:#ffffff
-    classDef splitWarn fill:#7f1d1d,stroke:#f87171,stroke-width:2px,color:#fee2e2
-    classDef lpNode fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff
+    %% Color Definitions (mid-tone fills with white text: readable on light and dark themes)
+    classDef userNode fill:#7c3aed,stroke:#4c1d95,stroke-width:2px,color:#ffffff
+    classDef faucetNode fill:#0891b2,stroke:#164e63,stroke-width:2px,color:#ffffff
+    classDef kycNode fill:#0f766e,stroke:#134e4a,stroke-width:2px,color:#ffffff
+    classDef remitNode fill:#4f46e5,stroke:#312e81,stroke-width:2px,color:#ffffff
+    classDef sorobanNode fill:#b45309,stroke:#78350f,stroke-width:2px,color:#ffffff
+    classDef splitGood fill:#15803d,stroke:#14532d,stroke-width:2px,color:#ffffff
+    classDef splitWarn fill:#b91c1c,stroke:#7f1d1d,stroke-width:2px,color:#ffffff
+    classDef lpNode fill:#0369a1,stroke:#0c4a6e,stroke-width:2px,color:#ffffff
 
-    A([User Connects Freighter Wallet]):::userNode --> B{SEP-12 KYC Verified?}:::kycNode
-    B -- No --> C[Anchor Hashes ID -> Salted SHA-256 Nullifier]:::kycNode
-    C --> D[Soroban register_kyc + Google Sheets Log]:::sorobanNode
+    A([User Connects Freighter Wallet]):::userNode --> Z[Front-Page Faucet: Add USDC Trustline -> Mint 2,000 USDC]:::faucetNode
+    Z --> B{SEP-12 KYC Verified?}:::kycNode
+    B -- No --> C[ID OCR + Liveness Check -> Salted SHA-256 Nullifier]:::kycNode
+    C --> D[Soroban register_kyc: 1 Human = 1 Wallet - No KYC Data in DB]:::sorobanNode
     D --> E[Verified Borrower / LP Account]:::kycNode
     B -- Yes --> E
 
@@ -352,15 +452,21 @@ flowchart TD
 
 ```text
 +-----------------------------------------------------------------------------------+
-| 1. ONBOARDING & SYBIL SHIELD (SEP-12)                                             |
-|    [Freighter Wallet] ---> [Anchor Off-Chain ID Check] ---> [Salted SHA-256]      |
+| 0. FRONT-PAGE FAUCET (TESTNET)                                                    |
+|    [Connect Freighter] ---> [Add USDC Trustline] ---> [Mint 2,000 USDC]           |
++------------------------------------------------------------------|----------------+
+                                                                   v
++-----------------------------------------------------------------------------------+
+| 1. ONBOARDING & SYBIL SHIELD (SEP-12 · OCR + LIVENESS)                            |
+|    [ID Document OCR] ---> [Liveness Model] ---> [Salted SHA-256 Nullifier]        |
 |                                                                  |                |
-|               [Soroban register_kyc(wallet, nullifier)] + [Google Sheets Registry]|
+|       [Soroban register_kyc(wallet, nullifier)] = 1 Human = 1 Wallet              |
+|       (no KYC data stored in the database)                                        |
 +------------------------------------------------------------------|----------------+
                                                                    v
 +-----------------------------------------------------------------------------------+
 | 2. ATOMIC REMITTANCE & WATERFALL ENGINE (SEP-31 · MIN 100 USDC)                   |
-|    [Sender Wire >= 100 USDC] ---> [send_remittance()]                            |
+|    [Sender Wire >= 100 USDC] ---> [send_remittance()]                             |
 |                                         |                                         |
 |            +----------------------------+----------------------------+            |
 |            |                            |                            |            |
@@ -383,14 +489,14 @@ flowchart TD
 |    [Frontend Open / 20s Heartbeat] ---> [Vercel FastAPI /api/tick]                |
 |         |                                     |                                   |
 |         v                                     v                                   |
-|    [Index Events -> Google Sheets IST]   [Check Overdue -> slash_default()]       |
+|    [Index Events -> Database IST]        [Check Overdue -> slash_default()]       |
 |                                               |                                   |
 |                                               +--> [6 Strikes: Ban + Backstop]    |
 |                                               +--> [Cure (+50%): LP Paid First]   |
 +-----------------------------------------------------------------------------------+
 ```
 
-<img src="https://capsule-render.vercel.app/api?type=rect&height=3&color=gradient&customColorList=0,2,12,20,24" width="100%" alt="divider"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&height=4&color=0:0891b2,50:6366f1,100:a855f7" width="100%" alt="divider"/>
 
 ## 🏗️ System Architecture
 
@@ -398,7 +504,8 @@ flowchart TD
 +-----------------------------------------------------------------------------------+
 |                        CLIENT LAYER (React 18 + Vite + TS)                        |
 |  - Freighter Wallet Signing (@stellar/stellar-sdk)                                |
-|  - Instant In-Memory SEP-12 KYC Lookup on Connect/Reload                          |
+|  - Front-Page Faucet: Add USDC Trustline -> Mint 2,000 USDC                       |
+|  - KYC: ID OCR + Liveness Model, Instant In-Memory SEP-12 Lookup                  |
 |  - Active-Tab Heartbeat: Triggers POST /api/tick on mount & every 20s             |
 |  - Wallet-Scoped Views: Overview, Remit, Credit Vault, LP Pool, History, KYC      |
 +-----------------------------------------+-----------------------------------------+
@@ -418,10 +525,10 @@ flowchart TD
                      +--------------------+----------------------+
                                           v
 +-----------------------------------------------------------------------------------+
-|             AUDIT & REGISTRY PERSISTENCE (Google Apps Script + Sheets)            |
-|  - Google Apps Script Web App Bridge (keeper/src/db.py)                           |
-|  - Registrations Tab: Wallet <-> Salted SHA-256 Nullifier, Tier, Status           |
-|  - Transactions Tab: IST-indexed ledger events (REMITTANCE_IN & REMITTANCE_OUT)   |
+|                     AUDIT PERSISTENCE (Database · IST Ledger)                     |
+|  - Database client (keeper/src/db.py)                                             |
+|  - Transactions: IST-indexed ledger events (REMITTANCE_IN & REMITTANCE_OUT)       |
+|  - KYC: no data stored (nullifier lives on-chain only)                            |
 +-----------------------------------------------------------------------------------+
 ```
 
@@ -456,7 +563,8 @@ The on-chain protocol is implemented in Rust using the **Soroban SDK** under `co
 ```text
 Remit-Credit/
 ├── api/
-│   └── index.py                         # Vercel Serverless FastAPI entrypoint & /api/tick sweep
+│   ├── index.py                         # Vercel Serverless FastAPI entrypoint & /api/tick sweep
+│   └── test_faucet.py                   # Faucet (USDC mint) test script
 ├── contracts/
 │   └── remit_credit/
 │       ├── src/
@@ -510,6 +618,7 @@ Remit-Credit/
 │   │   │   └── SendRemittancePage.tsx
 │   │   ├── utils/
 │   │   │   ├── formatters.ts
+│   │   │   ├── kycOcrPage.ts            # KYC document OCR
 │   │   │   └── stroops.ts
 │   │   ├── App.css
 │   │   ├── App.tsx
@@ -526,10 +635,10 @@ Remit-Credit/
 │   │   │   └── routes.py                # REST endpoints (/health, /sync, /sep12, /history, /feed, /risk)
 │   │   ├── jobs/
 │   │   │   ├── anchor_router.py         # Idempotent SEP-31 wire router
-│   │   │   ├── event_indexer.py         # Soroban event decoder & dual IN/OUT sheet logger
+│   │   │   ├── event_indexer.py         # Soroban event decoder & dual IN/OUT ledger logger
 │   │   │   └── ttl_keeper.py            # TTL keepalive & 6-strike overdue default enforcer
 │   │   ├── config.py
-│   │   ├── db.py                        # Google Apps Script REST bridge & history backfill
+│   │   ├── db.py                        # Database client & history backfill
 │   │   ├── risk_model.py                # CoV cash-flow consistency & stress modeling engine
 │   │   └── stellar_client.py            # Stellar SDK RPC & Horizon client
 │   ├── tests/
@@ -538,6 +647,8 @@ Remit-Credit/
 │   └── run.py                           # Optional local FastAPI + APScheduler runner
 ├── packages/
 │   └── remit-credit-client/             # Generated TypeScript Soroban contract bindings
+├── public/
+│   └── evidence/                        # Deliverables & data evidences
 ├── Cargo.toml
 ├── package.json
 ├── requirements.txt                     # Root Python dependencies for Vercel Serverless runtime
@@ -545,7 +656,7 @@ Remit-Credit/
 └── vercel.json                          # Vercel build config, daily cron & /api rewrites
 ```
 
-<img src="https://capsule-render.vercel.app/api?type=rect&height=3&color=gradient&customColorList=0,2,12,20,24" width="100%" alt="divider"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&height=4&color=0:0891b2,50:6366f1,100:a855f7" width="100%" alt="divider"/>
 
 ## 🚢 Deployment Info
 
@@ -564,6 +675,8 @@ Remit-Credit/
 ## 🛠️ Testnet Wallet Provisioning & CLI Setup (PowerShell)
 
 > [!NOTE]
+> The front page now mints 2,000 USDC for you (trustline, then mint). The CLI below is an optional alternative for provisioning extra role wallets (LP, B1, B2) and for deploying a fresh instance.
+>
 > The USDC Stellar Asset Contract (`CDUIQMEIO3VBVUPJUCI47XRJGNW5D2LX5PJJML23DUALE3B4AC5UZTRK`) wraps the classic Testnet asset `USDC:GBDDZTMZ34KYWVULUZOOR4FSDBHWUEPV3TIPO5FQ4HRRBE75UWB3AVUQ`. Each test wallet must establish a classic `change-trust` trustline before SAC mint or balance calls succeed (otherwise Soroban throws `Error(Contract, #13)` `TrustLineMissing`).
 
 ### 1️⃣ Provision 3 Role Wallets (LP, B1, B2), Add Trustlines & Mint 2,000.00 USDC
@@ -723,10 +836,10 @@ USDC uses 7 decimals, so `10,000,000` stroops = `1.00 USDC`.
 | 💬 **Leave a Message** | [https://sites.google.com/view/ekr1/leave-a-message](https://sites.google.com/view/ekr1/leave-a-message) |
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/earth-kumar-roy/"><img src="https://img.shields.io/badge/LinkedIn-Connect-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/></a>
-  <a href="https://x.com/Earth_Kumar_Roy"><img src="https://img.shields.io/badge/X-Follow-000000?style=for-the-badge&logo=x&logoColor=white" alt="X"/></a>
-  <a href="https://github.com/Earth-Kumar-Roy"><img src="https://img.shields.io/badge/GitHub-Follow-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/></a>
-  <a href="https://sites.google.com/view/ekr1/leave-a-message"><img src="https://img.shields.io/badge/Leave%20a%20Message-Google%20Sites-4285f4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Leave a Message"/></a>
+  <a href="https://www.linkedin.com/in/earth-kumar-roy/"><img src="https://img.shields.io/badge/LinkedIn-Connect-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=475569" alt="LinkedIn"/></a>
+  <a href="https://x.com/Earth_Kumar_Roy"><img src="https://img.shields.io/badge/X-Follow-64748b?style=for-the-badge&logo=x&logoColor=white&labelColor=475569" alt="X"/></a>
+  <a href="https://github.com/Earth-Kumar-Roy"><img src="https://img.shields.io/badge/GitHub-Follow-6e5494?style=for-the-badge&logo=github&logoColor=white&labelColor=475569" alt="GitHub"/></a>
+  <a href="https://sites.google.com/view/ekr1/leave-a-message"><img src="https://img.shields.io/badge/Leave%20a%20Message-Google%20Sites-4285f4?style=for-the-badge&logo=googlechrome&logoColor=white&labelColor=475569" alt="Leave a Message"/></a>
 </p>
 
 ---
@@ -735,7 +848,7 @@ USDC uses 7 decimals, so `10,000,000` stroops = `1.00 USDC`.
 
 - **Stellar Development Foundation (SDF) & Soroban Ecosystem** for Rust smart contract infrastructure, Stellar Asset Contracts (SAC), and SEP-12 / SEP-31 cross-border anchor standards.
 - **Freighter Wallet** for seamless browser-based Stellar transaction signing.
-- **Vercel & Google Apps Script** for enabling zero-idle-cost serverless keeper execution and transparent IST ledger auditing.
+- **Vercel** for enabling zero-idle-cost serverless keeper execution and transparent IST ledger auditing.
 
 ---
 
@@ -745,8 +858,8 @@ USDC uses 7 decimals, so `10,000,000` stroops = `1.00 USDC`.
 
 Thank you for exploring **RemitCredit**, building open financial infrastructure that transforms verified cross-border cash flows into auditable creditworthiness and financial inclusion.
 
-<a href="https://remit-credit-ghnu.vercel.app/"><img src="https://img.shields.io/badge/%E2%9C%A6%20TRY%20REMITCREDIT%20NOW-22d3ee?style=for-the-badge&logoColor=white&labelColor=0f172a" alt="Try Now"/></a>
+<a href="https://remit-credit-ghnu.vercel.app/"><img src="https://img.shields.io/badge/%E2%9C%A6%20TRY-RemitCredit%20Now-0891b2?style=for-the-badge&logoColor=white&labelColor=475569" alt="Try Now"/></a>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&height=180&color=0:6366f1,50:0e7490,100:020617&section=footer&reversal=true&text=Verified%20Cash%20Flows.%20Auditable%20Credit.&fontSize=28&fontColor=e0f2fe&fontAlignY=30&animation=twinkling" alt="Footer" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&height=180&color=0:0891b2,50:6366f1,100:a855f7&section=footer&reversal=true&text=Verified%20Cash%20Flows.%20Auditable%20Credit.&fontSize=28&fontColor=ffffff&fontAlignY=30&animation=twinkling" alt="Footer" width="100%"/>
 
 </div>
