@@ -256,7 +256,7 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
             <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-[#344433]">
               Dispatch verified USDC remittances globally via SEP-31 rails. Each settlement builds
               auditable rolling 8-inflow cash-flow history, capitalizes the First-Loss Backstop
-              Reserve, and executes automated waterfall repayment in a single transaction[cite: 29].
+              Reserve, and executes automated waterfall repayment in a single transaction.
             </p>
           </div>
 
@@ -365,7 +365,7 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
           <p className="mt-1.5 text-[13px] leading-relaxed text-[#344433]">
             Gross wire amount is pre-computed automatically so the {formatBps(config.remitFeeBps)}{' '}
             Backstop fee (capped at ${formatUsdc(config.remitFeeCap, 0)} USDC) never reduces your
-            recipient&apos;s intended payout[cite: 29].
+            recipient&apos;s intended payout.
           </p>
         </div>
 
@@ -376,7 +376,7 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
           </div>
           <p className="mt-1.5 text-[13px] leading-relaxed text-[#344433]">
             If the recipient holds an active credit draw, {formatBps(config.waterfallSplitBps)} of the
-            obligation is settled on-time (or 100% if overdue) inside the same ledger close[cite: 29].
+            obligation is settled on-time (or 100% if overdue) inside the same ledger close.
           </p>
         </div>
 
@@ -387,7 +387,7 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
           </div>
           <p className="mt-1.5 text-[13px] leading-relaxed text-[#344433]">
             Every verified transfer updates the recipient&apos;s rolling 8-inflow average
-            and cash-flow consistency score toward 50% LTV credit capacity[cite: 29].
+            and cash-flow consistency score toward 50% LTV credit capacity.
           </p>
         </div>
       </div>
@@ -410,7 +410,7 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
               />
               <p className="text-xs text-[#344433]">
                 Showing {paginatedRemittances.length} of {filteredRemittances.length} verified
-                transfers for {shortenAddress(address, 6, 5)}[cite: 29]
+                transfers for {shortenAddress(address, 6, 5)}
               </p>
             </div>
 
@@ -506,7 +506,7 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
                               Dispatched{' '}
                               <strong className="tabular-nums text-[#8a5a17]">{gross} USDC</strong>{' '}
                               total debited (Recipient delivered:{' '}
-                              <strong className="tabular-nums text-[#1d2a1e]">{net} USDC</strong>)[cite: 29]
+                              <strong className="tabular-nums text-[#1d2a1e]">{net} USDC</strong>)
                             </>
                           ) : (
                             <>
@@ -516,7 +516,7 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
                               </strong>{' '}
                               settled (Net delivered:{' '}
                               <strong className="tabular-nums text-[#1d2a1e]">{net} USDC</strong> · Tier{' '}
-                              {ev.credit_tier})[cite: 29]
+                              {ev.credit_tier})
                             </>
                           )}
                         </div>
@@ -544,7 +544,7 @@ export const SendRemittancePage: React.FC<SendRemittancePageProps> = ({
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-[#1d2a1e]/30 pt-4 font-mono text-xs text-[#1d2a1e]">
               <span className="text-[#4a5a4a]">
                 Page <strong className="text-[#1d2a1e]">{safePage}</strong> of{' '}
-                <strong className="text-[#1d2a1e]">{totalPages}</strong>[cite: 29]
+                <strong className="text-[#1d2a1e]">{totalPages}</strong>
               </span>
 
               <div className="flex items-center gap-2">
